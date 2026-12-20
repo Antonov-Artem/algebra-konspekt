@@ -1,0 +1,3872 @@
+% !TEX program = lualatex
+\documentclass[12pt,oneside,openany]{book}
+
+% ==============================================================================
+% 1. ГЕОМЕТРІЯ СТОРІНКИ ТА ПОЛЯ
+% ==============================================================================
+\usepackage{geometry}
+\geometry{
+    paperwidth=145mm,
+    paperheight=215mm,
+    inner=10mm,
+    outer=10mm,
+    top=12mm,
+    bottom=20mm,
+    bindingoffset=0mm,
+    footskip=10mm
+}
+
+% ==============================================================================
+% 2. МАТЕМАТИКА, МОВА ТА ШРИФТИ
+% ==============================================================================
+\usepackage{mathtools}
+\usepackage{cancel}
+\usepackage{unicode-math}
+\usepackage[ukrainian]{babel}
+
+\allowdisplaybreaks[4]
+
+\setmainfont{Liberation Serif}
+\setsansfont{Calibri}
+\setmathfont{TeX Gyre Termes Math}
+
+\makeatletter
+\AddToHook{begindocument/end}{%
+    \Umathcharnumdef\mathcomma=\Umathcodenum`\,%
+    \mathcode`\,="8000\relax
+}
+\begingroup
+    \catcode`\,=\active
+    \gdef,{\futurelet\@let@token\sm@rtcomma}
+\endgroup
+\newcommand{\sm@rtcomma}{%
+    \ifx\@let@token\@sptoken
+        \mathcomma
+    \else\ifx\@let@token\space
+        \mathcomma
+    \else
+        \mathord{\mathcomma}%
+    \fi\fi
+}
+\makeatother
+
+% ==============================================================================
+% 3. ТАБЛИЦІ, СПИСКИ ТА КОЛЬОРИ
+% ==============================================================================
+\usepackage{xcolor}
+\definecolor{defcolor}{RGB}{255, 245, 191}
+\definecolor{exgreen}{RGB}{0, 145, 45}      % зелений для плашки «Приклад»
+\definecolor{exdots}{RGB}{145, 198, 130}    % м'якший зелений для крапок «Приклад»
+\definecolor{taskblue}{RGB}{20, 105, 195}   % синій для плашки «Завдання»
+\definecolor{taskdots}{RGB}{125, 175, 225}  % м'якший синій для крапок «Завдання»
+\definecolor{hwpurple}{RGB}{125, 55, 175}   % фіолетовий для плашки «Домашнє завдання»
+\definecolor{hwdots}{RGB}{185, 140, 215}    % м'якший фіолетовий для крапок «Домашнє завдання»
+
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{ragged2e}
+\usepackage{enumitem}
+\usepackage{tasks}
+
+% Одноколонкові списки прикладів і кроків алгоритмів
+\newlist{exlist}{enumerate}{3}
+\setlist[exlist]{
+    label=\arabic*),
+    leftmargin=*,
+    itemsep=0pt,
+    topsep=0pt,
+    parsep=0pt
+}
+\setlist[exlist,3]{
+    topsep=4pt
+}
+
+% Нумерований список завдань у домашній роботі (1.1., 1.2., 5.1., ...)
+\newlist{hwlist}{enumerate}{1}
+\setlist[hwlist]{
+    label=\textbf{\thesection.\arabic*.},
+    leftmargin=*,
+    itemsep=8pt,
+    topsep=0pt,
+    parsep=0pt
+}
+
+% Двоколонкові приклади (замість ручних таблиць із підбором ширин)
+\settasks{
+    label=\arabic*),
+    label-width=1.4em,
+    item-indent=1.8em,
+    column-sep=1em,
+    after-item-skip=6pt,
+    before-skip=6pt,
+    after-skip=0pt
+}
+
+% ==============================================================================
+% 4. ТИПОГРАФІКА ТА АБЗАЦИ
+% ==============================================================================
+\usepackage{microtype}
+\usepackage{indentfirst}
+
+\setlength{\parindent}{7mm}
+
+% Відступи до та після всіх виносних формул
+\makeatletter
+\g@addto@macro\normalsize{%
+    \setlength{\abovedisplayskip}{\baselineskip}%
+    \setlength{\belowdisplayskip}{10pt}%
+    \setlength{\abovedisplayshortskip}{\baselineskip}%
+    \setlength{\belowdisplayshortskip}{10pt}%
+}
+\makeatother
+
+% Заборона висячих рядків (у тексті та біля виносних формул)
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\raggedbottom
+
+% ==============================================================================
+% 5. ЗАГОЛОВКИ ТА ЗМІСТ (titlesec + titletoc)
+% ==============================================================================
+\usepackage{titlesec}
+\usepackage{titletoc}
+
+% Нумерація без префікса розділу: "1.", "2.", ...
+\counterwithout{section}{chapter}
+\renewcommand{\thesubsection}{\arabic{subsection}}
+\setcounter{tocdepth}{1}
+
+% Налаштування \chapter
+\titleformat{\chapter}[display]
+    {\normalfont\fontsize{16pt}{19pt}\selectfont\bfseries\centering}
+    {\MakeUppercase{\chaptertitlename}\ \thechapter.}
+    {2pt}
+    {\MakeUppercase}
+
+\titlespacing*{\chapter}{0pt}{-10pt}{12pt}
+\titlespacing*{name=\chapter, numberless}{0pt}{-10pt}{12pt}
+
+% Налаштування \section
+\titleformat{\section}
+    {\normalfont\fontsize{14pt}{17pt}\selectfont\bfseries}
+    {\S\,\thesection}
+    {0.5em}
+    {}
+
+\titlespacing*{\section}{0pt}{12pt plus 2pt minus 2pt}{6pt plus 1pt}
+
+% Налаштування \subsection (замість ручного \textbf{1. Назва.})
+\titleformat{\subsection}[block]
+    {\normalfont\bfseries}
+    {\thesubsection.}
+    {0.4em}
+    {}[]
+
+\titlespacing*{\subsection}{0pt}{10pt plus 2pt minus 2pt}{4pt plus 1pt}
+
+% Стиль змісту
+\titlecontents{chapter}
+    [0pt]
+    {\addvspace{0.6em}\bfseries}
+    {\MakeUppercase{\chaptertitlename}\ \thecontentslabel.\ }
+    {}
+    {\hfill\contentspage}
+    [\addvspace{0.25em}]
+
+\titlecontents{section}
+    [2.5em]
+    {\addvspace{2pt}}
+    {\contentslabel[\S\,\thecontentslabel]{2.5em}}
+    {\hspace*{-2.5em}}
+    {\titlerule*[6pt]{.}\contentspage}
+
+% ==============================================================================
+% 6. КОЛОНТИТУЛИ ТА НУМЕРАЦІЯ СТОРІНОК (fancyhdr)
+% ==============================================================================
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyfoot[R]{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+
+\fancypagestyle{plain}{
+    \fancyhf{}
+    \fancyfoot[R]{\thepage}
+    \renewcommand{\footrulewidth}{0pt}
+}
+
+% ==============================================================================
+% 7. БЛОКИ, РАМКИ ТА ТАБЛИЦІ КРОКІВ (tcolorbox)
+% ==============================================================================
+\usepackage[most]{tcolorbox}
+
+% Жовтий блок для означень, формул і правил
+\newtcolorbox{rulebox}[1][]{
+    enhanced,
+    colback=defcolor,
+    colframe=black,
+    arc=0mm,
+    boxrule=1pt,
+    left=1mm, right=1mm, top=1mm, bottom=1mm,
+    before skip=8pt,
+    after skip=8pt,
+    #1
+}
+
+\newtcolorbox{formulabox}{
+    enhanced,
+    colback=defcolor,
+    colframe=black,
+    arc=0mm,
+    boxrule=1pt,
+    left=1mm, right=1mm, top=2mm, bottom=2mm,
+    before skip=8pt, after skip=8pt,
+    halign=center
+}
+
+% Відступ вмісту блоку праворуч (під лінію зліва)
+\newlength{\exbarindent}
+\setlength{\exbarindent}{10pt}
+
+% Заокруглені плашки для заголовків (Приклад, Завдання, Домашнє завдання)
+\newtcbox{\exbadge}{
+    on line,
+    colback=exgreen,
+    colframe=exgreen,
+    coltext=white,
+    fontupper=\sffamily\bfseries,
+    arc=5pt,
+    boxrule=0pt,
+    boxsep=0pt,
+    left=5pt, right=5pt, top=2pt, bottom=2pt
+}
+
+\newtcbox{\taskbadge}{
+    on line,
+    colback=taskblue,
+    colframe=taskblue,
+    coltext=white,
+    fontupper=\sffamily\bfseries,
+    arc=5pt,
+    boxrule=0pt,
+    boxsep=0pt,
+    left=5pt, right=5pt, top=2pt, bottom=2pt
+}
+
+\newtcbox{\hwbadge}{
+    on line,
+    colback=hwpurple,
+    colframe=hwpurple,
+    coltext=white,
+    fontupper=\sffamily\bfseries,
+    arc=5pt,
+    boxrule=0pt,
+    boxsep=0pt,
+    left=5pt, right=5pt, top=2pt, bottom=2pt
+}
+
+% Спільна геометрія блоків із лінією зліва
+\tcbset{
+    barstyle/.style={
+        blanker,
+        breakable,
+        left=\exbarindent, right=0pt, top=2pt, bottom=2pt,
+        before skip=\baselineskip,
+        after skip=\baselineskip
+    }
+}
+
+% Одноразовий хук: додає порожній рядок одразу після першого абзацу (умови)
+\newif\ifexfirstpara
+\AddToHook{para/after}{%
+    \ifexfirstpara
+        \global\exfirstparafalse
+        \nopagebreak\vspace{\baselineskip}%
+    \fi
+}
+
+% Приклад (зелений)
+\newcounter{example}[section]
+\newtcolorbox{example}[1][]{
+    barstyle,
+    lines before break=5,
+    underlay unbroken and first={%
+        \draw[exdots, line width=2.2pt, dash pattern=on 0.1pt off 4.5pt, line cap=round]
+            ([xshift=2pt, yshift=-18pt]frame.north west) --
+            ([xshift=2pt, yshift=3pt]frame.south west);
+    },
+    underlay middle and last={%
+        \draw[exdots, line width=2.2pt, dash pattern=on 0.1pt off 4.5pt, line cap=round]
+            ([xshift=2pt, yshift=-3pt]frame.north west) --
+            ([xshift=2pt, yshift=3pt]frame.south west);
+    },
+    before upper={%
+        \refstepcounter{example}%
+        \setlist*[exlist]{itemsep=6pt, topsep=0pt, partopsep=0pt}%
+        \settasks{before-skip=0pt}%
+        \noindent\hspace*{-\exbarindent}\exbadge{Приклад~\theexample.}\hspace{0.45em}%
+        \global\exfirstparatrue
+        \everydisplay\expandafter{\the\everydisplay\global\exfirstparafalse}%
+    },
+    after upper={\global\exfirstparafalse},
+    #1
+}
+
+% Завдання для класної роботи (синє)
+\newcounter{exercise}[section]
+\newtcolorbox{exercise}[1][]{
+    barstyle,
+    lines before break=5,
+    underlay unbroken and first={%
+        \draw[taskdots, line width=2.2pt, dash pattern=on 0.1pt off 4.5pt, line cap=round]
+            ([xshift=2pt, yshift=-18pt]frame.north west) --
+            ([xshift=2pt, yshift=3pt]frame.south west);
+    },
+    underlay middle and last={%
+        \draw[taskdots, line width=2.2pt, dash pattern=on 0.1pt off 4.5pt, line cap=round]
+            ([xshift=2pt, yshift=-3pt]frame.north west) --
+            ([xshift=2pt, yshift=3pt]frame.south west);
+    },
+    before upper={%
+        \refstepcounter{exercise}%
+        \setlist*[exlist]{itemsep=6pt, topsep=0pt, partopsep=0pt}%
+        \settasks{before-skip=0pt}%
+        \noindent\hspace*{-\exbarindent}\taskbadge{Завдання~\theexercise.}\hspace{0.45em}%
+        \global\exfirstparatrue
+        \everydisplay\expandafter{\the\everydisplay\global\exfirstparafalse}%
+    },
+    after upper={\global\exfirstparafalse},
+    #1
+}
+
+% Домашнє завдання в кінці параграфа (фіолетове)
+\newtcolorbox{homework}[1][]{
+    barstyle,
+    lines before break=5,
+    underlay unbroken and first={%
+        \draw[hwdots, line width=2.2pt, dash pattern=on 0.1pt off 4.5pt, line cap=round]
+            ([xshift=2pt, yshift=-18pt]frame.north west) --
+            ([xshift=2pt, yshift=3pt]frame.south west);
+    },
+    underlay middle and last={%
+        \draw[hwdots, line width=2.2pt, dash pattern=on 0.1pt off 4.5pt, line cap=round]
+            ([xshift=2pt, yshift=-3pt]frame.north west) --
+            ([xshift=2pt, yshift=3pt]frame.south west);
+    },
+    before upper={%
+        \setlist*[exlist]{itemsep=6pt, topsep=0pt, partopsep=0pt}%
+        \settasks{before-skip=0pt}%
+        \noindent\hspace*{-\exbarindent}\hwbadge{Домашнє завдання.}\hspace{0.45em}%
+        \global\exfirstparatrue
+        \everydisplay\expandafter{\the\everydisplay\global\exfirstparafalse}%
+    },
+    after upper={\global\exfirstparafalse},
+    #1
+}
+
+% Вертикальна лінія без номера (для блоків «ПРИГАДАЙТЕ.» тощо)
+\newtcolorbox{notebox}[1][]{
+    barstyle,
+    borderline west={1pt}{0pt}{black},
+    #1
+}
+
+% Таблиця покрокових пояснень без переповнення рядка
+\newenvironment{steptable}{%
+    \par\vspace{4pt}\noindent
+    \tabularx{\linewidth}{@{} >{$\displaystyle}l<{$} @{\quad} >{\RaggedRight\arraybackslash}X @{}}%
+}{%
+    \endtabularx\par\vspace{4pt}%
+}
+
+% ==============================================================================
+% 8. ВЛАСНІ МАТЕМАТИЧНІ ТА ТЕКСТОВІ КОМАНДИ
+% ==============================================================================
+\newcommand{\divc}{\mathbin{:}}
+\DeclareMathOperator{\nsd}{НСД}
+
+\newcommand{\deftitle}{\underline{\textbf{Означення.}}\space}
+\newcommand{\ruletitle}{\underline{\textbf{Правило.}}\space}
+\newcommand{\remark}{\underline{\textbf{Зауваження.}}\space}
+
+% Вирівняні підкреслення: \smash[b] зберігає висоту степенів, \vphantom{y} захищає «хвостики»
+\newcommand{\sglunderline}[1]{\underline{\smash[b]{#1}\vphantom{y}}}
+\newcommand{\dblunderline}[1]{\underline{\underline{\smash[b]{#1}\vphantom{y}}}}
+\newcommand{\triunderline}[1]{\underline{\underline{\underline{\smash[b]{#1}\vphantom{y}}}}}
+
+% ==============================================================================
+% 9. НАВІГАЦІЯ ТА ПОСИЛАННЯ (завжди останнім)
+% ==============================================================================
+\usepackage[hidelinks]{hyperref}
+
+\begin{document}
+
+\tableofcontents
+
+\phantomsection
+\chapter*{Вступ}
+\addcontentsline{toc}{chapter}{Вступ}
+
+\chapter{Цілі раціональні вирази}
+
+\section{Степінь з натуральним показником}
+
+\subsection{Поняття степеня}
+
+З 5 класу вам добре відомо, що суму декількох однакових доданків можна скорочено записати у вигляді множення, наприклад замість того щоб писати \(3+3+3+3\), можна записати \(3 \cdot 4\).
+
+Так ось подібний скорочений запис існує й для добутку декількох однакових множників. Добуток декількох однакових множників можна записати у вигляді \textbf{\textit{степеня}}. Наприклад:
+\[4 \cdot 4 \cdot 4 = 4^3.\]
+
+Тепер дамо означення поняттю степеня:
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Степенем числа}} \(a\) з натуральним показником \(n\) більшим за 1, називається добуток \(n\) множників, кожний з яких дорівнює \(a\).
+\[a^n = \underbrace{a \cdot a \cdot \dots \cdot a}_{n\text{ множників}}, \quad n \in \mathbb{N}, \quad n > 1.\]
+
+Степенем числа \(a\) з показником, що дорівнює 1, називають саме число \(a\).
+\[a^1 = a.\]
+\end{rulebox}
+
+Число \(a\) називається \textbf{\textit{основою степеня}}.
+
+Число \(n\) називають \textbf{\textit{показником степеня}}.
+
+Наприклад, основою степеня \(4^3\) є число \(4\), показником цього степеня є число \(3\).
+
+Отже, добуток однакових множників можна подати у вигляді степеня.
+
+Подати добуток у вигляді степеня означає записати множення однакових множників у вигляді \(a^n\), де \(a\) -- основа степеня, а \(n\) -- показник степеня.
+
+Щоб подати добуток у вигляді степеня потрібно дотримуватися наступної послідовності дій:
+
+\begin{rulebox}
+\textbf{\textit{Правило подання добутку у вигляді степеня}}
+
+\begin{exlist}
+    \item Знайти однаковий множник, який множиться сам на себе -- це буде основа \(a\).
+    \item Порахувати, скільки разів він зустрічається в добутку -- це буде показник \(n\).
+    \item Записати результат як \(a^n\).
+\end{exlist}
+\end{rulebox}
+
+При записі добутку у вигляді степеня потрібно враховувати такі особливості запису степенів:
+
+\begin{rulebox}
+1) Якщо основа степеня -- вираз, від'ємне число або звичайний дріб, то її беруть у дужки.
+\end{rulebox}
+
+Наприклад: \((a-1)^3\), \((-x)^2\), \(\left(\dfrac{1}{2}\right)^4\), \((m^2)^3\).
+
+\begin{rulebox}
+2) Якщо показник степеня дорівнює 1, то його зазвичай не пишуть. 
+\end{rulebox}
+
+Наприклад: \(5^1 = 5\), \(a^1 = a\).
+
+\begin{example}
+Подайте добуток однакових множників у вигляді степеня:
+\begin{tasks}(2)
+    \task \(0,5 \cdot 0,5 = 0,5^2.\)
+    \task \(aaaa = a^4.\)
+    \task \(-7 \cdot (-7) \cdot (-7) = (-7)^3.\)
+    \task \((xy) \cdot (xy) = (xy)^2.\)
+    \task \(\dfrac{1}{8} \cdot \dfrac{1}{8} \cdot \dfrac{1}{8} \cdot \dfrac{1}{8} \cdot \dfrac{1}{8} = \left(\dfrac{1}{8}\right)^5.\)
+    \task \(\underbrace{p \cdot p \cdot \dots \cdot p}_{18\text{ множників}} = p^{18}.\)
+    \task \(-\dfrac{2}{3} \cdot \left(-\dfrac{2}{3}\right) = \left(-\dfrac{2}{3}\right)^2.\)
+    \task \((m-p)(m-p)(m-p) = (m-p)^3.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Подайте добуток однакових множників у вигляді степеня:
+\begin{tasks}(2)
+    \task \(0,3 \cdot 0,3 \cdot 0,3;\)
+    \task \(bbbbb;\)
+    \task \(-4 \cdot (-4) \cdot (-4) \cdot (-4);\)
+    \task \((ab) \cdot (ab) \cdot (ab);\)
+    \task \(\dfrac{1}{5} \cdot \dfrac{1}{5} \cdot \dfrac{1}{5} \cdot \dfrac{1}{5};\)
+    \task \(\underbrace{x \cdot x \cdot \dots \cdot x}_{12\text{ множників}};\)
+    \task \(-\dfrac{3}{7} \cdot \left(-\dfrac{3}{7}\right) \cdot \left(-\dfrac{3}{7}\right);\)
+    \task \((c+d)(c+d)(c+d)(c+d).\)
+\end{tasks}
+\end{exercise}
+
+Можна виконати й обернену дію, тобто подати степінь у вигляді добутку.
+
+Подати степінь у вигляді добутку означає записати його як добуток однакових множників, де основа степеня повторюється стільки разів, на скільки вказує показник степеня.
+
+Правило подання степеня у вигляді добутку полягає в наступному:
+
+\begin{rulebox}
+\textbf{\textit{Правило подання степеня у вигляді добутку}}
+
+Щоб подати степінь у вигляді добутку, потрібно помножити основу саму на себе стільки разів, скільки показує число в показнику.
+\end{rulebox}
+
+\begin{example}
+Подайте степінь у вигляді добутку:
+\begin{tasks}(2)
+    \task \(7^5 = 7 \cdot 7 \cdot 7 \cdot 7 \cdot 7.\)
+    \task \((x-y)^2 = (x-y) \cdot (x-y).\)
+    \task \(b^3 = b \cdot b \cdot b.\)
+    \task \(\left(\dfrac{a}{a+b}\right)^4 = \dfrac{a}{a+b} \cdot \dfrac{a}{a+b} \cdot \dfrac{a}{a+b} \cdot \dfrac{a}{a+b}.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Подайте степінь у вигляді добутку:
+\begin{tasks}(2)
+    \task \(6^4;\)
+    \task \((a+b)^3;\)
+    \task \(m^5;\)
+    \task \(\left(\dfrac{x}{x-y}\right)^3.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Піднесення до степеня}
+
+Обчислення значення степеня є арифметичною дією, яку називають \textbf{\textit{піднесенням до степеня}}.
+
+Щоб обчислити степінь, потрібно:
+
+\begin{rulebox}
+\begin{exlist}
+    \item Подати степінь у вигляді добутку.
+    \item Обчислити цей добуток.
+\end{exlist}
+\end{rulebox}
+
+\begin{example}
+Виконайте піднесення до степеня:
+\begin{tasks}(2)
+    \task \(2^4 = 2 \cdot 2 \cdot 2 \cdot 2 = 16.\)
+    \task \((-6)^2 = -6 \cdot (-6) = 36.\)
+    \task \(0^3 = 0 \cdot 0 \cdot 0 = 0.\)
+    \task \(\left(-\dfrac{2}{5}\right)^3 = -\dfrac{2}{5} \cdot \left(-\dfrac{2}{5}\right) \cdot \left(-\dfrac{2}{5}\right) = -\dfrac{8}{125}.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Виконайте піднесення до степеня:
+\begin{tasks}(2)
+    \task \(3^4;\)
+    \task \((-5)^2;\)
+    \task \(0^6;\)
+    \task \(\left(-\dfrac{3}{4}\right)^3.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Окремі випадки піднесення до степеня}
+
+Варто запам'ятати, що нуль у будь-якому натуральному степені дорівнює нулю, а одиниця в будь-якому степені дорівнює одиниці, оскільки:
+\[0^n = \underbrace{0 \cdot 0 \cdot \ldots \cdot 0}_{n\text{ разів}} = 0; \qquad 1^n = \underbrace{1 \cdot 1 \cdot \ldots \cdot 1}_{n\text{ разів}} = 1.\]
+
+Корисно знати, що \(n\)-й степінь числа десять дорівнює одиниці, до якої приписано \(n\) нулів. Схожим чином можна обчислити \(n\)-й степінь числа \(0,1\). Він буде дорівнювати дробу нуль цілих та \(n\) знаків після коми, серед яких будуть всі нулі, крім останнього -- він буде дорівнювати одиниці:
+\[10^n = 1\underbrace{0 \ldots \ldots \ldots 0}_{n\text{ нулів}}; \qquad 0,1^n = 0,\underbrace{0 \ldots \ldots \ldots 1}_{\mathclap{n\text{ знаків після коми}}}.\]
+
+\subsection{Знаки степеня з натуральним показником \(n\)}
+
+Знак степеня залежить від того, якою є основа степеня та яким є показник. Розглянемо \textbf{\textit{правило для визначення знаку степеня}}:
+
+\begin{rulebox}
+\textbf{\textit{Правило для визначення знаку степеня}}
+
+При парному показнику степеня значення степеня додатне, якщо основа не дорівнює нулю, і дорівнює 0, якщо основа -- нуль.
+
+При непарному показнику степеня значення степеня зберігає знак основи.
+\end{rulebox}
+
+\begin{example}
+Виконайте піднесення до степеня:
+\begin{exlist}
+    \item \(3^5 = 3 \cdot 3 \cdot 3 \cdot 3 \cdot 3 = 243.\)
+    \item \((0,7)^2 = 0,7 \cdot 0,7 = 0,49.\)
+    \item \(\left(\dfrac{1}{4}\right)^3 = \dfrac{1}{4} \cdot \dfrac{1}{4} \cdot \dfrac{1}{4} = \dfrac{1}{64}.\)
+    \item \(\left(1\dfrac{1}{2}\right)^5 = \left(\dfrac{3}{2}\right)^5 = \dfrac{3}{2} \cdot \dfrac{3}{2} \cdot \dfrac{3}{2} \cdot \dfrac{3}{2} \cdot \dfrac{3}{2} = \dfrac{243}{32}.\)
+    \item \((-7)^4 = 7^4 = 7 \cdot 7 \cdot 7 \cdot 7 = 2401.\)
+    \item \((-0,3)^3 = -0,3^3 = -(0,3 \cdot 0,3 \cdot 0,3) = -0,027.\)
+    \item \(\left(-1\dfrac{2}{3}\right)^2 = \left(-\dfrac{5}{3}\right)^2 = \dfrac{5}{3} \cdot \dfrac{5}{3} = \dfrac{25}{9}.\)
+    \item \((-0,1)^4 = 0,1 \cdot 0,1 \cdot 0,1 \cdot 0,1 = 0,0001.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте піднесення до степеня:
+\begin{tasks}(2)
+    \task \(2^6;\)
+    \task \((-4)^3;\)
+    \task \((0,8)^2;\)
+    \task \((-0,2)^4;\)
+    \task \(\left(\dfrac{1}{3}\right)^4;\)
+    \task \(\left(-1\dfrac{1}{4}\right)^2;\)
+    \task \(\left(1\dfrac{1}{3}\right)^3;\)
+    \task \((-0,1)^5.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Обчислення значень виразів на декілька дій}
+
+Піднесення до степеня вважається арифметичною дією третього ступеня.
+
+\begin{rulebox}
+Якщо алгебраїчний вираз містить декілька дій, то спочатку виконується піднесення до степеня, як дія найвищого ступеня, а потім множення та ділення (дії другого ступеня) і, нарешті, додавання та віднімання (дії першого ступеня).
+\end{rulebox}
+
+До вищесформульованого правила варто зробити зауваження. Воно є справедливим тільки у тому разі, якщо інше не передбачено дужками.
+
+\begin{example}
+Знайдіть значення виразу:
+\begin{exlist}
+    \item \(3 - 7 \cdot 2^3 = 3 - 7 \cdot 8 = 3 - 56 = -53.\)
+    \item \(4^3 \divc 2^7 = 64 \divc 128 = 0,5.\)
+    \item \((2 + (-3)^4)^2 = (2 + 81)^2 = 83^2 = 6889.\)
+    \item \(\left(6 \divc \dfrac{2}{3}\right)^2 = \left(6 \cdot \dfrac{3}{2}\right)^2 = (3 \cdot 3)^2 = 9^2 = 81.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть значення виразу:
+\begin{exlist}
+    \item \(5 - 4 \cdot 3^2;\)
+    \item \(3^4 \divc 9^2;\)
+    \item \((1 + (-2)^5)^2;\)
+    \item \(\left(8 \divc \dfrac{4}{5}\right)^2.\)
+\end{exlist}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Подайте добуток однакових множників у вигляді степеня:
+    \begin{tasks}(2)
+        \task \(0,4 \cdot 0,4 \cdot 0,4 \cdot 0,4;\)
+        \task \(ccccc;\)
+        \task \((-9) \cdot (-9) \cdot (-9);\)
+        \task \((mn) \cdot (mn) \cdot (mn) \cdot (mn);\)
+        \task \(\dfrac{1}{6} \cdot \dfrac{1}{6} \cdot \dfrac{1}{6} \cdot \dfrac{1}{6} \cdot \dfrac{1}{6};\)
+        \task \(\underbrace{k \cdot k \cdot \dots \cdot k}_{15\text{ множників}};\)
+        \task \(-\dfrac{4}{9} \cdot \left(-\dfrac{4}{9}\right);\)
+        \task \((x+2y)(x+2y)(x+2y).\)
+    \end{tasks}
+    \item Подайте степінь у вигляді добутку:
+    \begin{tasks}(2)
+        \task \(8^5;\)
+        \task \((c-d)^4;\)
+        \task \(p^3;\)
+        \task \(\left(\dfrac{m}{m+n}\right)^3.\)
+    \end{tasks}
+    \item Виконайте піднесення до степеня:
+    \begin{tasks}(2)
+        \task \(5^3;\)
+        \task \((-7)^2;\)
+        \task \(0^8;\)
+        \task \(\left(-\dfrac{2}{3}\right)^3.\)
+    \end{tasks}
+    \item Виконайте піднесення до степеня:
+    \begin{tasks}(2)
+        \task \(2^5;\)
+        \task \((-3)^4;\)
+        \task \((0,6)^2;\)
+        \task \((-0,4)^3;\)
+        \task \(\left(\dfrac{1}{5}\right)^3;\)
+        \task \(\left(-1\dfrac{1}{2}\right)^3;\)
+        \task \(\left(1\dfrac{1}{5}\right)^2;\)
+        \task \((-0,1)^6.\)
+    \end{tasks}
+    \item Знайдіть значення виразу:
+    \begin{tasks}(2)
+        \task \(10 - 3 \cdot 2^4;\)
+        \task \(2^5 \divc 4^2 + (-1)^7;\)
+        \task \((5 - (-2)^3)^2;\)
+        \task \(\left(4 \divc \dfrac{2}{5}\right)^2 - 10^2.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Властивості степеня з натуральним показником}
+
+\subsection{Множення степенів з однаковими основами}
+
+Нехай потрібно помножити \(a^3\) на \(a^2\), що можна записати наступним чином:
+\[a^3 \cdot a^2.\]
+
+Подамо кожний степінь у вигляді добутку та отримаємо:
+\[(aaa) \cdot (aa),\]
+що може бути записано й без дужок, оскільки при множенні порядок дій залишається таким же, як без дужок:
+\[a^3 \cdot a^2 = aaaaaa.\]
+
+Тепер подамо отриманий добуток у вигляді степеня:
+\[a^3 \cdot a^2 = a^5.\]
+
+Можемо зробити висновок, що добуток двох степенів з однаковими основами дорівнює степеню з тією самою основою і показником, що дорівнює сумі показників множників.
+
+\begin{rulebox}
+Для будь-якого числа \(a\) та довільних натуральних чисел \(m\) та \(n\) справджується рівність: \(a^m \cdot a^n = a^{m+n}\).
+\end{rulebox}
+
+Ця рівність називається основною властивістю степеня. Вона також поширюється на добуток трьох та більшої кількості множників.
+
+З основної властивості степеня випливає правило множення степенів з однаковими основами:
+
+\begin{rulebox}
+\textbf{\textit{Правило множення степенів з однаковими основами}}
+
+Щоб помножити степені з однаковими основами, основу залишають тією самою, а показники степенів додають.
+\end{rulebox}
+
+\begin{example}
+Запишіть добуток у вигляді степеня:
+\begin{tasks}(2)
+    \task \(x^5 \cdot x^7 = x^{5+7} = x^{12}.\)
+    \task \(m^3 \cdot m = m^{3+1} = m^4.\)
+    \task \(x^2 \cdot x^8 = x^{2+8} = x^{10}.\)
+    \task \(2^9 \cdot 2^{30} = 2^{9+30} = 2^{39}.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Запишіть добуток у вигляді степеня:
+\begin{tasks}(2)
+    \task \(a^4 \cdot a^9;\)
+    \task \(p^6 \cdot p;\)
+    \task \(y^3 \cdot y^5 \cdot y^2;\)
+    \task \(5^7 \cdot 5^{14}.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Ділення степенів з однаковими основами}
+
+Нехай потрібно розділити степінь \(a^5\) на степінь \(a^2\), що можна записати так:
+\[a^5 \divc a^2.\]
+
+За означенням частки, ділене має дорівнювати дільнику, помноженому на частку, а при множенні степенів з однаковими основами показники додаються, отже в шуканій частці показник має бути таке число, що у сумі з 2 дасть 5. Таке число дорівнює різниці \(5-2\). Тобто:
+\[a^5 \divc a^2 = a^3,\]
+тому що \(a^3 \cdot a^2 = a^5\).
+
+У той самий спосіб неважко пересвідчитися, що:
+\[x^3 \divc x^2 = x; \quad y^4 \divc y = y^3 \quad \text{тощо}.\]
+
+Можемо зробити висновок, що частка степенів з однаковими основами дорівнює степеню з тією самою основою і показником, що дорівнює різниці показників діленого та дільника.
+
+Властивість справджується для кожної частки степенів з однаковими, відмінними від нуля, основами за умови, що показник степеня діленого більший за показник степеня дільника.
+
+\begin{rulebox}
+Для будь-якого числа \(a \neq 0\) та довільних натуральних чисел \(m\) та \(n\), таких, що \(m > n\), справджується рівність: \(a^m \divc a^n = a^{m-n}\).
+\end{rulebox}
+
+З цієї властивості випливає правило ділення степенів:
+
+\begin{rulebox}
+\textbf{\textit{Правило ділення степенів}}
+
+Щоб поділити степінь на степінь, основи яких однакові, основу залишають тією самою, а від показника степеня діленого віднімають показник степеня дільника.
+\end{rulebox}
+
+\begin{example}
+Запишіть частку у вигляді степеня:
+\begin{tasks}(2)
+    \task \(b^5 \divc b^3 = b^{5-3} = b^2.\)
+    \task \(m^{12} \divc m^5 = m^{12-5} = m^7.\)
+    \task \(t^6 \divc t = t^{6-1} = t^5.\)
+    \task \(x^{10} \divc x^9 = x^{10-9} = x^1 = x.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Запишіть частку у вигляді степеня:
+\begin{tasks}(2)
+    \task \(c^8 \divc c^3;\)
+    \task \(n^{15} \divc n^9;\)
+    \task \(k^7 \divc k;\)
+    \task \(a^{11} \divc a^{10}.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Піднесення степеня до степеня}
+
+Нехай потрібно піднести степінь \(a^7\) до третього степеня, що можна записати таким чином:
+\[(a^7)^3.\]
+
+За означенням степеня, щоб піднести вираз до степеня, потрібно помножити основу на себе, тобто:
+\[(a^7)^3 = a^7 \cdot a^7 \cdot a^7 = a^{21}.\]
+
+У той самий спосіб неважко пересвідчитися, що:
+\[(x^3)^2 = x^3 \cdot x^3 = x^6; \quad (m^4)^5 = m^4 \cdot m^4 \cdot m^4 \cdot m^4 \cdot m^4 = m^{20} \quad \text{тощо}.\]
+
+Можемо зробити висновок, що степінь, піднесений до степеня, дорівнює степеню з тією самою основою і показником, який дорівнює добутку показників цих степенів.
+
+\begin{rulebox}
+Для будь-якого числа \(a\) та довільних натуральних чисел \(m\) та \(n\) справджується рівність: \((a^m)^n = a^{mn}\).
+\end{rulebox}
+
+З цієї властивості випливає правило піднесення степеня до степеня:
+
+\begin{rulebox}
+\textbf{\textit{Правило піднесення степеня до степеня}}
+
+Щоб піднести степінь до степеня, основу залишають тією самою, а показники степенів перемножують.
+\end{rulebox}
+
+\begin{example}
+Виконайте піднесення до степеня:
+\begin{tasks}(2)
+    \task \((m^3)^5 = m^{3 \cdot 5} = m^{15}.\)
+    \task \((9^3)^8 = 9^{3 \cdot 8} = 9^{24}.\)
+    \task \((a^5)^7 = a^{5 \cdot 7} = a^{35}.\)
+    \task \((10^4)^2 = 10^{4 \cdot 2} = 10^8.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Виконайте піднесення до степеня:
+\begin{tasks}(2)
+    \task \((x^4)^6;\)
+    \task \((7^2)^9;\)
+    \task \((b^3)^8;\)
+    \task \((5^5)^3.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Піднесення добутку до степеня}
+
+Нехай потрібно піднести добуток \(ab\) до третього степеня. Це можна записати таким чином:
+\[(ab)^3.\]
+
+Подамо степінь у вигляді добутку та отримаємо наступний вираз:
+\[(ab)^3 = (ab) \cdot (ab) \cdot (ab) = (aaa) \cdot (bbb) = a^3b^3.\]
+
+На підставі даного прикладу можна зробити висновок, що степінь добутку дорівнює добутку множників, кожний з яких піднесений до цього степеня. Ця властивість поширюється на добуток будь-якої кількості множників.
+
+\begin{rulebox}
+Для будь-яких чисел \(a\) і \(b\) та довільного натурального числа \(n\) справджується рівність: \((ab)^n = a^nb^n\).
+\end{rulebox}
+
+Відповідно до властивості сформулюємо правило піднесення добутку до степеня:
+
+\begin{rulebox}
+\textbf{\textit{Правило піднесення добутку до степеня}}
+
+Щоб піднести добуток до степеня, потрібно піднести до цього степеня кожний з множників й отримані результати перемножити.
+\end{rulebox}
+
+\begin{example}
+Запишіть степінь у вигляді добутку степенів або добутку числа і степенів:
+\begin{exlist}
+    \item \((xy)^9 = x^9y^9.\)
+    \item \((abc)^7 = a^7b^7c^7.\)
+    \item \((0,1a)^3 = 0,1^3 a^3 = 0,001a^3.\)
+    \item \((2xy)^4 = 2^4 x^4 y^4 = 16x^4y^4.\)
+    \item \((-2a)^5 = (-2)^5 a^5 = -32a^5.\)
+    \item \((-0,3a)^2 = (-0,3)^2 a^2 = 0,09a^2.\)
+    \item \((-4ab)^3 = (-4)^3 a^3 b^3 = -64a^3b^3.\)
+    \item \(\left(-\dfrac{2}{3}axz\right)^4 = \left(-\dfrac{2}{3}\right)^4 a^4 x^4 z^4 = \dfrac{16}{81} a^4 x^4 z^4.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Запишіть степінь у вигляді добутку степенів або добутку числа і степенів:
+\begin{tasks}(2)
+    \task \((mn)^8;\)
+    \task \((-3x)^4;\)
+    \task \((xyz)^5;\)
+    \task \((-0,2b)^3;\)
+    \task \((0,2c)^2;\)
+    \task \((-5pq)^2;\)
+    \task \((3ab)^3;\)
+    \task \(\left(-\dfrac{1}{2}mnp\right)^3.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Запишіть добуток у вигляді степеня:
+    \begin{tasks}(2)
+        \task \(a^6 \cdot a^8;\)
+        \task \(b^5 \cdot b;\)
+        \task \(x^7 \cdot x \cdot x^4;\)
+        \task \(3^8 \cdot 3^{15}.\)
+    \end{tasks}
+    \item Запишіть частку у вигляді степеня:
+    \begin{tasks}(2)
+        \task \(y^{14} \divc y^6;\)
+        \task \(m^{19} \divc m^{11};\)
+        \task \(p^9 \divc p;\)
+        \task \(c^{13} \divc c^{12}.\)
+    \end{tasks}
+    \item Виконайте піднесення до степеня:
+    \begin{tasks}(2)
+        \task \((m^5)^4;\)
+        \task \((6^3)^7;\)
+        \task \((x^2)^9;\)
+        \task \((4^4)^5.\)
+    \end{tasks}
+    \item Запишіть степінь у вигляді добутку степенів або добутку числа і степенів:
+    \begin{tasks}(2)
+        \task \((ab)^7;\)
+        \task \((-2x)^5;\)
+        \task \((mnp)^6;\)
+        \task \((-0,5xy)^2;\)
+        \task \((0,3c)^3;\)
+        \task \((-3mn)^3;\)
+        \task \((2ab)^5;\)
+        \task \(\left(-\dfrac{2}{5}abc\right)^2.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Одночлен}
+
+Раніше ми говорили, що математичні вирази поділяються на різні види. Так ось зараз нас цікавлять цілі раціональні вирази. Серед них є такі, що називаються \textbf{\textit{одночленами}}. Дамо означення цьому поняттю.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Одночлен}} -- це цілий раціональний вираз, який є добутком чисел, змінних та їхніх степенів з натуральними показниками.
+\end{rulebox}
+
+\remark Окреме число, змінна або степінь змінної також вважаються одночленами.
+
+\begin{example}
+Визначити, які цілі раціональні вирази є одночленами.
+\begin{exlist}
+    \item \(a^9\) -- одночлен.
+    \item \(a+b^2\) -- не одночлен; є дія додавання.
+    \item \(-b\) -- одночлен.
+    \item \(4a^2 \cdot (-5)ac\) -- одночлен.
+    \item \(-\dfrac{8}{11}\) -- одночлен.
+    \item \(7b^2m\) -- одночлен.
+    \item \(c^3-5m\) -- не одночлен; є дія віднімання.
+    \item \(0,9a^2 \divc m\) -- не одночлен; є дія ділення на змінну.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Визначте, які з наведених виразів є одночленами, і поясніть свою відповідь:
+\begin{tasks}(2)
+    \task \(x^7;\)
+    \task \(m^2 + 3n;\)
+    \task \(-12;\)
+    \task \(3p \cdot (-2)p^2q;\)
+    \task \(a - b^3;\)
+    \task \(5x^2 \divc y.\)
+\end{tasks}
+\end{exercise}
+
+Спростимо одночлен \(4a^2 \cdot (-5)ac\), використовуючи переставну та сполучну властивості множення:
+\[4a^2 \cdot (-5)ac = (4 \cdot (-5)) \cdot (a^2 \cdot ac) = -20a^3c.\]
+
+Одночлен \(-20a^3c\) називають \textbf{\textit{одночленом стандартного вигляду}}.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Одночлен стандартного вигляду}} -- це одночлен, який має один числовий множник на першому місці, а інші множники є степенями різних змінних.
+\end{rulebox}
+
+Числовий множник, який знаходиться на першому місці, називається \textbf{\textit{числовим коефіцієнтом одночлена}}.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Числовий коефіцієнт одночлена}} -- це один числовий множник одночлена стандартного вигляду, записаний на першому місці.
+
+Якщо на першому місці не стоїть числовий множник, то числовий коефіцієнт дорівнює \textbf{1}. Якщо на першому місці не стоїть числовий множник, але стоїть знак мінус, то числовий коефіцієнт дорівнює \textbf{-1}.
+\end{rulebox}
+
+\remark Якщо одночлен не має інших множників, крім числового множника на першому місці, то такий одночлен все одно вважається одночленом стандартного вигляду.
+
+\remark Коли одночлен знаходиться не в стандартному вигляді, то визначати числовий коефіцієнт такого одночлена \underline{НЕ} можна.
+
+\begin{example}
+Визначити, які одночлени є одночленами стандартного вигляду. Якщо одночлен у стандартному вигляді, вказати його числовий коефіцієнт.
+\begin{exlist}
+    \item \(-3a^2b\) -- стандартного вигляду; числовий коефіцієнт дорівнює \(-3\).
+    \item \(-\dfrac{11}{19}\) -- стандартного вигляду; числовий коефіцієнт дорівнює \(-\dfrac{11}{19}\).
+    \item \(x^2y^2z\) -- стандартного вигляду; числовий коефіцієнт дорівнює \(1\).
+    \item \(2a \cdot 3b\) -- не стандартного вигляду, тому що не один числовий множник.
+    \item \(x \cdot 5x^2\) -- не стандартного вигляду, тому що змінна повторюється, а числовий множник не на першому місці.
+    \item \(-4a^2b \cdot 2x^3\) -- не стандартного вигляду, тому що є не один числовий множник.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Визначте, які одночлени записано в стандартному вигляді. Для одночленів стандартного вигляду вкажіть їхній числовий коефіцієнт:
+\begin{tasks}(2)
+    \task \(-7m^3n;\)
+    \task \(3a \cdot 4b;\)
+    \task \(-x^4y;\)
+    \task \(2p^2 \cdot p^3;\)
+    \task \(\dfrac{5}{9};\)
+    \task \(abc^2.\)
+\end{tasks}
+\end{exercise}
+
+Звівши одночлен \(4a^2 \cdot (-5)ac\) до вигляду \(-20a^3c\), кажуть, що було виконано \textbf{\textit{зведення одночлена до стандартного вигляду}}.
+
+Звести одночлен до стандартного вигляду означає спростити вираз так, щоб він мав лише один числовий множник на першому місці та добуток степенів різних змінних, кожна з яких записана лише один раз.
+
+З одночленами можна виконувати такі дії, як: множення, ділення, піднесення до степеня та зведення одночлена до стандартного вигляду. Розглянемо, як виконується множення одночленів.
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Визначте, які з наведених виразів є одночленами, і поясніть свою відповідь:
+    \begin{tasks}(2)
+        \task \(5x^3y;\)
+        \task \(a^2 - b;\)
+        \task \(-9;\)
+        \task \(2m \divc n;\)
+        \task \(-a^4bc;\)
+        \task \(x + 4y^2.\)
+    \end{tasks}
+    \item Визначте, які з одночленів мають стандартний вигляд, і назвіть їхні числові коефіцієнти:
+    \begin{tasks}(2)
+        \task \(0,4a^3b^2;\)
+        \task \(-5m \cdot 2n;\)
+        \task \(-p^2q^5;\)
+        \task \(x^2 \cdot 3x;\)
+        \task \(-\dfrac{7}{12};\)
+        \task \(m^3nk.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Множення одночленів}
+
+Щоб помножити два одночлени, потрібно виконати наступну послідовність дій:
+
+\begin{rulebox}
+\textbf{Алгоритм множення одночленів}
+\begin{exlist}
+    \item Знайти добуток числових множників.
+    \item Знайти добуток степенів з однаковими основами.
+    \item Записати добуток отриманих множників.
+\end{exlist}
+\end{rulebox}
+
+Для знаходження добутку числових множників використовують переставну та сполучну властивості множення. Для знаходження добутку змінних використовують властивості множення степенів з однаковими основами. Результатом добутку одночлена на одночлен є \underline{одночлен}.
+
+\begin{example}
+Виконайте множення одночленів.
+\begin{exlist}
+    \item \(1,5x \cdot 12y = (1,5 \cdot 12) \cdot (x \cdot y) = 18xy.\)
+    \item \(-p^2 \cdot 9p^7 = (-1 \cdot 9) \cdot (p^2 \cdot p^7) = -9p^{2+7} = -9p^9.\)
+    \item \(8a \cdot \left(-\dfrac{3}{4}a^7\right) = \left(8 \cdot \left(-\dfrac{3}{4}\right)\right) \cdot (a \cdot a^7) = -6a^{1+7} = -6a^8.\)
+    \item \(-\dfrac{2}{3}a \cdot (-12ab^3) = \left(-\dfrac{2}{3} \cdot (-12)\right) \cdot (a \cdot a) \cdot b^3 = 8a^2b^3.\)
+    \item \(0,7mn^2 \cdot (-m^7n^3) = (0,7 \cdot (-1)) \cdot (m \cdot m^7) \cdot (n^2 \cdot n^3) = -0,7m^{1+7}n^{2+3} = -0,7m^8n^5.\)
+    \item \(-0,2m^7p^9 \cdot (-4m^4p) = (-0,2 \cdot (-4)) \cdot (m^7 \cdot m^4) \cdot (p^9 \cdot p) = 0,8m^{7+4}p^{9+1} = 0,8m^{11}p^{10}.\)
+    \item \(-0,6ab^2c^3 \cdot 0,5a^3bc^7 = (-0,6 \cdot 0,5) \cdot (a \cdot a^3) \cdot (b^2 \cdot b) \cdot (c^3 \cdot c^7) = -0,3a^4b^3c^{10}.\)
+    \item \(\dfrac{3}{4}mn^2 \cdot \left(-\dfrac{4}{5}m\right) \cdot \dfrac{5}{3}n^7 = \left(\dfrac{3}{4} \cdot \left(-\dfrac{4}{5}\right) \cdot \dfrac{5}{3}\right) \cdot (m \cdot m) \cdot (n^2 \cdot n^7) = -m^2n^9.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте множення одночленів:
+\begin{tasks}(2)
+    \task \(2,5a \cdot 4b;\)
+    \task \(-x^3 \cdot 7x^5;\)
+    \task \(6m \cdot \left(-\dfrac{2}{3}m^4\right);\)
+    \task \(-\dfrac{3}{5}p \cdot (-15pq^2);\)
+    \task \(0,4a^2b \cdot (-a^5b^4);\)
+    \task \(-0,5x^3y^2 \cdot (-6x^2y^6).\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Виконайте множення одночленів:
+    \begin{tasks}(2)
+        \task \(1,2m \cdot 5n;\)
+        \task \(-a^4 \cdot 8a^6;\)
+        \task \(10x^2 \cdot \left(-\dfrac{3}{5}x^3\right);\)
+        \task \(-\dfrac{4}{7}b \cdot (-14bc^4);\)
+        \task \(-0,3p^2q^5 \cdot 0,4p^4q^2;\)
+        \task \(\dfrac{2}{3}a^2b \cdot \left(-\dfrac{3}{7}a^3\right) \cdot \dfrac{7}{2}b^5.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Піднесення одночлена до степеня}
+
+Щоб піднести одночлен до степеня, потрібно виконати наступну послідовність дій:
+
+\begin{rulebox}
+\textbf{Алгоритм піднесення одночлена до степеня}
+\begin{exlist}
+    \item Піднести до цього степеня кожний множник.
+    \item Записати добуток отриманих множників одночлена.
+\end{exlist}
+\end{rulebox}
+
+Піднесення кожного множника одночлена до степеня виконують за допомогою властивості піднесення степеня до степеня. Результатом піднесення одночлена до степеня є \underline{одночлен}.
+
+\begin{example}
+Виконайте піднесення одночлена до степеня.
+\begin{exlist}
+    \item \((-xy^3)^3 = (-1)^3 \cdot x^3 \cdot (y^3)^3 = -x^3 y^{3 \cdot 3} = -x^3 y^9.\)
+    \item \((-7a^2bc^3)^2 = (-7)^2 \cdot (a^2)^2 \cdot b^2 \cdot (c^3)^2 = 49a^{2 \cdot 2} b^2 c^{3 \cdot 2} = 49a^4b^2c^6.\)
+    \item \((p^3m^4q^5)^4 = (p^3)^4 \cdot (m^4)^4 \cdot (q^5)^4 = p^{3 \cdot 4} m^{4 \cdot 4} q^{5 \cdot 4} = p^{12}m^{16}q^{20}.\)
+    \item \((-2a^2b)^4 = (-2)^4 \cdot (a^2)^4 \cdot b^4 = 16a^{2 \cdot 4} b^4 = 16a^8b^4.\)
+    \item \(\left(\dfrac{1}{6}p^2c^5\right)^3 = \left(\dfrac{1}{6}\right)^3 \cdot (p^2)^3 \cdot (c^5)^3 = \dfrac{1}{216}p^{2 \cdot 3} c^{5 \cdot 3} = \dfrac{1}{216}p^6c^{15}.\)
+    \item \((-c^5m^{10}a^3)^5 = (-1)^5 \cdot (c^5)^5 \cdot (m^{10})^5 \cdot (a^3)^5 = -c^{5 \cdot 5} m^{10 \cdot 5} a^{3 \cdot 5} = -c^{25}m^{50}a^{15}.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте піднесення одночлена до степеня:
+\begin{tasks}(2)
+    \task \((-a^2b)^3;\)
+    \task \((-5x^3yz^2)^2;\)
+    \task \((m^2n^5k^3)^4;\)
+    \task \((-3p^4q)^3;\)
+    \task \(\left(\dfrac{1}{4}a^3b^2\right)^3;\)
+    \task \((-x^4y^7z^2)^5.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Виконайте піднесення одночлена до степеня:
+    \begin{tasks}(2)
+        \task \((-mn^4)^3;\)
+        \task \((-6a^3b^2c)^2;\)
+        \task \((2x^2y^3)^4;\)
+        \task \((-0,3p^5q^2)^2;\)
+        \task \(\left(-\dfrac{1}{5}m^2n^3\right)^3;\)
+        \task \((-a^6b^2c^4)^5.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Зведення одночлена до стандартного вигляду}
+
+Щоб виконати зведення одночлена до стандартного вигляду, потрібно виконати наступну послідовність дій:
+
+\begin{rulebox}
+\textbf{Алгоритм зведення одночлена до стандартного вигляду}
+\begin{exlist}
+    \item Виконати піднесення одночлена до степеня.
+    \item Виконати множення одночленів.
+    \item Записати результат у вигляді одночлена стандартного вигляду.
+\end{exlist}
+\end{rulebox}
+
+\begin{example}
+Зведіть одночлени до стандартного вигляду.
+\begin{exlist}
+    \item \(7a^2 a^3 a = 7 \cdot (a^2 \cdot a^3 \cdot a^1) = 7a^{2+3+1} = 7a^6.\)
+    \item \(8 \cdot a \cdot 0,1m \cdot 2p = (8 \cdot 0,1 \cdot 2) \cdot (a \cdot m \cdot p) = 1,6amp.\)
+    \item \(5t \cdot (-4at) = (5 \cdot (-4)) \cdot (t \cdot a \cdot t) = -20at^2.\)
+    \item \(-1\dfrac{2}{3}m^4 \cdot 12m^2p = \left(-1\dfrac{2}{3} \cdot 12\right) \cdot (m^4 \cdot m^2 \cdot p) = -20m^6p.\)
+    \item \(-5a^2 \cdot 0,2am^7 \cdot (-10m) = (-5 \cdot 0,2 \cdot (-10)) \cdot (a^2 \cdot a) \cdot (m^7 \cdot m) = 10a^3m^8.\)
+    \item \(t^3 \cdot (-p^7) \cdot t = -(t^3 \cdot t) \cdot p^7 = -t^4p^7.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Зведіть одночлени до стандартного вигляду:
+\begin{tasks}(2)
+    \task \(4x^3 x^2 x;\)
+    \task \(5 \cdot b \cdot 0,2c \cdot 3d;\)
+    \task \(6p \cdot (-3mp);\)
+    \task \(-1\dfrac{1}{4}a^3 \cdot 8a^2b;\)
+    \task \(-2x^2 \cdot 0,5xy^4 \cdot (-4y);\)
+    \task \(a^2 \cdot (-2a^3)^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Зведіть одночлени до стандартного вигляду:
+    \begin{tasks}(2)
+        \task \(9m^4 m^2 m;\)
+        \task \(4 \cdot x \cdot 0,5y \cdot (-3z);\)
+        \task \(-2\dfrac{1}{3}p^5 \cdot 9p^2q;\)
+        \task \(-4a^3 \cdot 0,25ab^5 \cdot (-7b);\)
+        \task \(3x^2y \cdot (-2xy^3)^2;\)
+        \task \((-m^2n)^3 \cdot 5mn^4.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Ділення одночленів}
+
+Щоб виконати ділення одночлена на одночлен, потрібно виконати наступну послідовність дій:
+
+\begin{rulebox}
+\textbf{Алгоритм ділення одночленів}
+\begin{exlist}
+    \item Виконати ділення числових коефіцієнтів.
+    \item Виконати ділення степенів з однаковими основами.
+    \item Записати результат у вигляді одночлена стандартного вигляду.
+\end{exlist}
+\end{rulebox}
+
+Щоб поділити степені з однаковими основами, потрібно використати правило ділення степенів з однаковими основами. Результатом ділення одночлена на одночлен є \underline{одночлен}, якщо ділення виконується націло (усі змінні дільника входять до діленого в не менших степенях).
+
+\begin{example}
+Виконайте ділення одночлена на одночлен.
+\begin{exlist}
+    \item \(18a^5 \divc 6 = (18 \divc 6) \cdot a^5 = 3a^5.\)
+    \item \(x^9 \divc x^4 = x^{9-4} = x^5.\)
+    \item \(-24m^7 \divc (8m^3) = (-24 \divc 8) \cdot (m^7 \divc m^3) = -3m^{7-3} = -3m^4.\)
+    \item \(35a^6b^4 \divc (-7a^2b^3) = (35 \divc (-7)) \cdot (a^6 \divc a^2) \cdot (b^4 \divc b^3) = -5a^{6-2}b^{4-3} = -5a^4b.\)
+    \item \(-0,8x^4y^7z^2 \divc (-0,2x^3y^7) = (-0,8 \divc (-0,2)) \cdot (x^4 \divc x^3) \cdot (y^7 \divc y^7) \cdot z^2 = 4x^{4-3} \cdot 1 \cdot z^2 = 4xz^2.\)
+    \item \(\dfrac{2}{3}a^8b^5 \divc \left(-\dfrac{4}{9}a^5b^2\right) = \left(\dfrac{2}{3} \divc \left(-\dfrac{4}{9}\right)\right) \cdot (a^8 \divc a^5) \cdot (b^5 \divc b^2) = \left(-\dfrac{2 \cdot 9}{3 \cdot 4}\right) \cdot a^{8-5}b^{5-2} = -\dfrac{3}{2}a^3b^3.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте ділення одночлена на одночлен:
+\begin{exlist}
+    \item \(24b^6 \divc 8;\)
+    \item \(y^{11} \divc y^5;\)
+    \item \(-36p^8 \divc (9p^3);\)
+    \item \(42m^7n^5 \divc (-6m^4n^2);\)
+    \item \(-0,9a^5b^6c^3 \divc (-0,3a^2b^6);\)
+    \item \(\dfrac{3}{5}x^7y^4 \divc \left(-\dfrac{9}{10}x^4y^2\right).\)
+\end{exlist}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Виконайте ділення одночлена на одночлен:
+    \begin{exlist}
+        \item \(32x^8 \divc 4;\)
+        \item \(c^{13} \divc c^7;\)
+        \item \(-45a^9 \divc (15a^4);\)
+        \item \(28p^7q^5 \divc (-7p^3q^4);\)
+        \item \(-1,2m^6n^4k^2 \divc (-0,4m^5n^4);\)
+        \item \(\dfrac{4}{7}a^9b^6 \divc \left(-\dfrac{8}{21}a^5b^3\right).\)
+    \end{exlist}
+\end{hwlist}
+\end{homework}
+
+\section{Многочлен}
+
+\subsection{Многочлен та пов'язані поняття}
+
+Окрім дій множення, ділення та піднесення до степеня з одночленами можна виконувати дії додавання та віднімання. Нехай є два одночлени \(a^2b\) та \(ab^3\). Додамо їх:
+\[a^2b + ab^3.\]
+
+Отриманий вираз є результатом додавання двох одночленів і називається \textbf{\textit{многочленом}}. Дамо означення цьому поняттю.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Многочлен}} -- це цілий раціональний вираз, який є сумою кількох одночленів. Доданки, з яких складається многочлен, називають \textbf{\textit{членами многочлена}}. Одночлен вважається окремим випадком многочлена.
+\end{rulebox}
+
+\begin{example}
+Складіть многочлен з одночленів:
+\begin{exlist}
+	\item \(4a\), \(-3b\), \(7\);
+	\item \(0,8m^3\), \(-1,2m^2\), \(4m\), \(-9\).
+\end{exlist}
+
+Щоб скласти многочлен з одночленів, потрібно записати одночлени у вигляді суми із дотриманням власних знаків одночленів:
+
+\begin{exlist}
+    \item \(+4a + (-3b) + (+7) = 4a - 3b + 7.\)
+    \item \(+0,8m^3 + (-1,2m^2) + (+4m) + (-9) = 0,8m^3 - 1,2m^2 + 4m - 9.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Складіть многочлен з одночленів:
+\begin{exlist}
+    \item \(5x\), \(-2y\), \(9\);
+    \item \(-0,6a^3\), \(2,5a^2\), \(-a\), \(4\).
+\end{exlist}
+\end{exercise}
+
+\remark Відомо, що будь-яку різницю завжди можна подати у вигляді суми та будь-який вираз, до складу якого входять додавання та віднімання, можна подати у вигляді алгебраїчної суми.
+
+\remark Члени многочлена розглядаються разом зі знаками, що стоять перед ними. Якщо перед першим членом многочлена не стоїть ніякого знаку, то треба розуміти, що перед ним стоїть знак \(+\).
+
+Взявши до уваги зауваження вище, сформулюємо \textbf{\textit{правило для визначення членів многочлена}}:
+
+\begin{rulebox}
+\ruletitle Щоб визначити, з яких членів складається многочлен, потрібно подати многочлен у вигляді алгебраїчної суми його доданків із дотриманням власних знаків.
+\end{rulebox}
+
+\begin{example}
+Визначте, з яких членів складається многочлен \(3x^4-2x^3+5x^2-x+7\).
+
+Щоб визначити, з яких членів складається многочлен, потрібно подати його у вигляді алгебраїчної суми та визначити знак кожного доданка:
+\[3x^4-2x^3+5x^2-x+7 = +3x^4 + (-2x^3) + (+5x^2) + (-x) + (+7).\]
+
+Отже, многочлен складається з таких членів: \(+3x^4\); \(-2x^3\); \(+5x^2\); \(-x\); \(+7\).
+\end{example}
+
+\begin{exercise}
+Визначте, з яких членів складається многочлен \(5a^4 + 3a^3 - 4a^2 + a - 9\).
+\end{exercise}
+
+\begin{example}
+Визначте, які вирази є многочленами. Якщо вираз є многочленом, назвіть його члени.
+\begin{exlist}
+    \item \(3x^2 - 5x + 7\) -- многочлен; складається з членів: \(+3x^2\), \(-5x\) та \(+7\).
+    \item \(\dfrac{4a}{b} + 2a^2\) -- не многочлен, оскільки є ділення на змінну.
+    \item \(-1,5m^3n + 8mn^2 - m + 4\) -- многочлен; складається з членів: \(-1,5m^3n\), \(+8mn^2\), \(-m\) та \(+4\).
+    \item \(9y^4 \divc (2x) - 3y\) -- не многочлен, оскільки є ділення на змінну.
+    \item \(7p^2q - 0,2pq^3\) -- многочлен; складається з членів: \(7p^2q\) та \(-0,2pq^3\).
+    \item \(12k^5\) -- многочлен; складається з одного члена: \(12k^5\).
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Визначте, які з виразів є многочленами. Якщо вираз є многочленом, назвіть його члени:
+\begin{tasks}(2)
+    \task \(4a^2 - 7a + 2;\)
+    \task \(\dfrac{3x}{y} - 5x^2;\)
+    \task \(-2,3p^2q + 6pq - 1;\)
+    \task \(8m^3 \divc (3n) + m;\)
+    \task \(9b^4;\)
+    \task \(5x^3y - 0,4xy^2.\)
+\end{tasks}
+\end{exercise}
+
+Назви многочленів залежать від кількості членів, що входять до їх складу. Залежно від кількості членів многочлени розрізняють на: \textbf{\textit{одночлен}}, \textbf{\textit{двочлен}} та \textbf{\textit{тричлен}}.
+
+\textbf{\textit{Одночлен}} -- це многочлен, що складається з одного члена.
+
+\textbf{\textit{Двочлен}} -- це многочлен, що складається з двох членів.
+
+\textbf{\textit{Тричлен}} -- це многочлен, що складається з трьох членів.
+
+Якщо многочлен складається з чотирьох та більшої кількості членів, то такий многочлен не має окремої назви й називається просто многочленом.
+
+\begin{example}
+Класифікуйте многочлени за назвою.
+\begin{exlist}
+    \item \(-8a^3b\) -- одночлен;
+    \item \(5x^2 - 3x + 9\) -- тричлен;
+    \item \(2y^4 - 7y^3 + y^2 - 4y + 6\) -- многочлен;
+    \item \(4m^2 - 25n^2\) -- двочлен;
+    \item \(-17\) -- одночлен;
+    \item \(0,4c^5d^2\) -- одночлен.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Класифікуйте многочлени за назвою:
+\begin{tasks}(2)
+    \task \(-5x^2y;\)
+    \task \(3a^2 + 4a - 7;\)
+    \task \(m^4 - 2m^3 + m^2 - m + 1;\)
+    \task \(9p^2 - 16q^2;\)
+    \task \(23;\)
+    \task \(0,7ab^3.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Властивості многочленів}
+
+Будь-який многочлен можна розглядати як результат додавання його членів. Отже, всі властивості додавання працюють для многочленів також. Пригадаємо властивості додавання:
+
+\begin{exlist}
+    \item \textit{Переставна властивість}. Полягає в тому, що від перестановки доданків сума не змінюється.
+    \item \textit{Сполучна властивість}. Полягає в тому, що сума не залежить від способу групування доданків.
+\end{exlist}
+
+\subsection{Подібні члени многочлена та їх зведення}
+
+У записі многочлена окремі доданки можуть бути подібними. Такі доданки називають \textbf{\textit{подібними членами многочлена}}.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Подібні члени многочлена}} -- це доданки многочлена, які мають однакову буквену частину, тобто однакові змінні в однакових степенях, або не мають її взагалі.
+\end{rulebox}
+
+\begin{example}
+Визначте подібні члени многочлена.
+\begin{exlist}
+    \item \(8p^3 + 5q^2 - 3p^3.\)
+
+    Подібними членами будуть одночлени \(8p^3\) та \(-3p^3\), оскільки вони мають спільну буквену частину \(p^3\).
+
+    \item \(6x^4 - 4y^2 + 9x^4 + 7y^2 - 3z^3.\)
+
+    Подібними членами будуть: \(6x^4\) та \(9x^4\), оскільки вони мають спільну буквену частину \(x^4\); \(-4y^2\) та \(7y^2\), оскільки вони мають спільну буквену частину \(y^2\).
+
+    \item \(7a^2b^3 - 2a^2b^3 + 6b^3a^2.\)
+
+    Подібними будуть всі три члени многочлена. Перші два члени є подібними тому, що вони мають спільну буквену частину \(a^2b^3\). Третій член, на перший погляд, має буквену частину, що відрізняється, але, використовуючи переставну властивість множення, можна переставити множники місцями та отримати \(6a^2b^3\), буквена частина якого в точності збігається з буквеними частинами двох перших членів.
+
+    \item \(5m^4 - 3m^4 + 4n^3 - 8 - 2m^4 + 9n^3 + 12 - 6k^2.\)
+
+    Подібними членами будуть: \(5m^4\), \(-2m^4\) та \(-3m^4\), оскільки вони мають спільну буквену частину \(m^4\); \(4n^3\) та \(9n^3\), оскільки вони мають спільну буквену частину \(n^3\); \(-8\) та \(12\), оскільки вони не мають буквеної частини взагалі.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Визначте подібні члени многочлена:
+\begin{exlist}
+    \item \(9a^3 + 4b^2 - 2a^3;\)
+    \item \(5m^4 - 3n^2 + 8m^4 + 6n^2 - k^3;\)
+    \item \(4x^2y^3 - 7x^2y^3 + 3y^3x^2;\)
+    \item \(6p^4 - 2p^4 + 5q^3 - 7 - 4p^4 + 8q^3 + 15 - 3t^2.\)
+\end{exlist}
+\end{exercise}
+
+Додавання подібних членів многочлена називають \textbf{\textit{зведенням подібних членів многочлена}}. Розглянемо алгоритм зведення подібних членів многочлена:
+
+\begin{rulebox}
+\textbf{\textit{Алгоритм зведення подібних членів многочлена}}
+\begin{exlist}
+    \item Зведіть одночлени до стандартного вигляду.
+    \item Визначте подібні члени многочлена.
+    \item Згрупуйте подібні члени та додайте їхні числові коефіцієнти, а буквену частину залиште без змін. Якщо сума коефіцієнтів дорівнює \(0\), відповідний доданок зникає.
+    \item Складіть многочлен з отриманих членів.
+\end{exlist}
+\end{rulebox}
+
+\begin{example}
+Зведіть подібні члени многочлена.
+\begin{exlist}
+    \item \(\sglunderline{7a^3} + 4b^2 - \sglunderline{3a^3}.\)
+
+    Оскільки члени многочлена вже знаходяться в стандартному вигляді, то переходимо до наступного кроку. Визначаємо подібні члени многочлена. Подібними будуть члени \(7a^3\) та \(-3a^3\), тому що вони обидва мають спільну буквену частину \(a^3\). Використовуючи переставну та сполучну властивості многочленів, згрупуємо подібні члени:
+    \[(7a^3 - 3a^3) + 4b^2.\]
+    Тепер потрібно додати числові коефіцієнти подібних членів: \(7+(-3)=4\). Спільну буквену частину потрібно помножити на отриманий числовий коефіцієнт, тобто буде \(4a^3\). Останнім кроком є скласти многочлен з отриманих членів. Одночлен \(4b^2\) не має подібних, тож він залишається без змін. Многочлен, отриманий в результаті, буде мати вигляд:
+    \[4a^3+4b^2.\]
+
+    \item \(\sglunderline{5x^4} - \dblunderline{3y^2} + \sglunderline{8x^4} + \dblunderline{6y^2} - 2z^3.\)
+
+    Оскільки члени многочлена вже знаходяться в стандартному вигляді, то переходимо до наступного кроку. Визначаємо подібні члени многочлена. Подібними будуть члени \(5x^4\) та \(8x^4\), тому що вони мають спільну буквену частину \(x^4\); \(-3y^2\) та \(6y^2\), тому що вони мають спільну буквену частину \(y^2\). Використовуючи переставну та сполучну властивості многочленів, згрупуємо подібні члени:
+    \[(5x^4+8x^4) + (-3y^2+6y^2) - 2z^3.\]
+    Тепер потрібно додати числові коефіцієнти подібних членів першої групи: \(5+8=13\). Спільну буквену частину потрібно помножити на отриманий числовий коефіцієнт, тобто буде \(13x^4\).
+    Далі потрібно додати числові коефіцієнти подібних членів другої групи: \((-3)+6=3\). Спільну буквену частину потрібно помножити на отриманий числовий коефіцієнт, тобто буде \(3y^2\).
+    Останнім кроком є скласти многочлен з отриманих членів. Одночлен \(-2z^3\) не має подібних, тож він залишається без змін. Многочлен, отриманий в результаті, буде мати вигляд:
+    \[13x^4+3y^2-2z^3.\]
+
+    \item \(\sglunderline{9a^2b^3} - \sglunderline{4a^2b^3} + \sglunderline{5b^3a^2}.\)
+
+    Оскільки члени многочлена вже знаходяться в стандартному вигляді, то переходимо до наступного кроку. Визначаємо подібні члени многочлена. Подібними будуть всі члени многочлена: перші два мають спільну буквену частину \(a^2b^3\); третій член, на перший погляд, має буквену частину, що відрізняється, але, використовуючи переставну властивість множення, можна переставити множники місцями та отримати такий одночлен: \(5a^2b^3\), буквена частина якого в точності збігається з буквеними частинами перших двох членів.
+    Отже, додамо числові коефіцієнти подібних членів: \(9+(-4)+5=10\). Спільну буквену частину потрібно помножити на отриманий числовий коефіцієнт, тобто буде:
+    \[10a^2b^3.\]
+
+    \item \(\sglunderline{6m^4} + \dblunderline{2n^3} - \triunderline{9} - \sglunderline{4m^4} + \dblunderline{5n^3} + \triunderline{14} - 7k^2 - \sglunderline{2m^4}.\)
+
+    Оскільки члени многочлена вже знаходяться в стандартному вигляді, то переходимо до наступного кроку. Визначаємо подібні члени многочлена. Подібними будуть члени: \(6m^4\), \(-4m^4\) і \(-2m^4\), тому що вони мають спільну буквену частину \(m^4\); \(2n^3\) і \(5n^3\), тому що вони мають спільну буквену частину \(n^3\); \(-9\) і \(14\), тому що вони не мають буквеної частини взагалі. Використовуючи переставну та сполучну властивості многочленів, згрупуємо подібні члени:
+    \[(6m^4-4m^4-2m^4) + (2n^3+5n^3) + (-9+14) - 7k^2.\]
+    Виконаймо додавання числових коефіцієнтів подібних членів першої групи: \(6-4-2=0\). Оскільки сума числових коефіцієнтів дорівнює \(0\), то цей доданок не пишемо.
+    Виконаймо додавання числових коефіцієнтів подібних членів другої групи: \(2+5=7\). Спільну буквену частину потрібно помножити на отриманий числовий коефіцієнт, тобто буде \(7n^3\).
+    Виконаймо додавання числових коефіцієнтів подібних членів третьої групи: \(-9+14=5\). Буквеної частини немає, отже це буде відповідь.
+    Останнім кроком є скласти многочлен з отриманих членів. Одночлен \(-7k^2\) не має подібних, тож він залишається без змін. Многочлен, отриманий в результаті, буде мати вигляд:
+    \[7n^3-7k^2+5.\]
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Зведіть подібні члени многочлена:
+\begin{exlist}
+    \item \(8b^3 + 5c^2 - 3b^3;\)
+    \item \(4a^4 - 7b^2 + 6a^4 + 9b^2 - 5c^3;\)
+    \item \(7x^2y^3 - 3x^2y^3 + 4y^3x^2;\)
+    \item \(5p^4 + 3q^3 - 8 - 2p^4 + 4q^3 + 12 - 6t^2 - 3p^4.\)
+\end{exlist}
+\end{exercise}
+
+\subsection{Стандартний вигляд многочлена}
+
+Розглянемо многочлен \(2yx+2x^3-4xy+5x^3+4\). У цього многочлена є подібні члени: \(2yx\) та \(-4xy\), \(2x^3\) та \(5x^3\). Зведемо подібні члени многочлена. В результаті отримаємо многочлен:
+\[-2xy+7x^3+4.\]
+
+Кожний з його членів є одночленом стандартного вигляду. Серед цих членів многочлена немає подібних. Такий многочлен називається \textbf{\textit{многочленом стандартного вигляду}}.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Многочлен стандартного вигляду}} -- це многочлен, всі члени якого є одночленами стандартного вигляду, серед яких немає подібних членів.
+\end{rulebox}
+
+\begin{example}
+Визначте, які з многочленів є многочленами стандартного вигляду.
+\begin{exlist}
+    \item \(4a^3 - 7a^2 + 5a - 9\) -- є многочленом стандартного вигляду;
+    \item \(3x^2y + 8 - 5x^2y + 2xy\) -- не є многочленом стандартного вигляду, оскільки він містить подібні члени;
+    \item \(6m^4n^2 - 2mn^3 + 11\) -- є многочленом стандартного вигляду;
+    \item \(5b^2 \cdot 3b - 4b + 7\) -- не є многочленом стандартного вигляду, оскільки перший член не є одночленом стандартного вигляду;
+    \item \(8p^3q - 3p \cdot 2q^2 + p^2\) -- не є многочленом стандартного вигляду, оскільки другий член не є одночленом стандартного вигляду;
+    \item \(9c^5 - 4c^3 + 2c^3 - 1\) -- не є многочленом стандартного вигляду, оскільки він містить подібні члени.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Визначте, які з многочленів записано у стандартному вигляді, і поясніть свою відповідь:
+\begin{exlist}
+    \item \(3x^3 - 5x^2 + 2x - 8;\)
+    \item \(4a^2b + 7 - 2a^2b + 3ab;\)
+    \item \(5p^3q^2 - pq^4 + 9;\)
+    \item \(2m^2 \cdot 4m - 3m + 5.\)
+\end{exlist}
+\end{exercise}
+
+Звівши многочлен \(2yx+2x^3-4xy+5x^3+4\) до вигляду \(-2xy+7x^3+4\), кажуть, що було виконано \textbf{\textit{зведення многочлена до стандартного вигляду}}.
+
+Звести многочлен до стандартного вигляду означає подати його у вигляді суми одночленів стандартного вигляду, серед яких немає подібних членів.
+
+Щоб виконати зведення многочлена до стандартного вигляду, потрібно дотримуватися наступної послідовності дій:
+
+\begin{rulebox}
+\textbf{\textit{Алгоритм зведення многочлена до стандартного вигляду}}
+\begin{exlist}
+    \item Звести кожний член многочлена до стандартного вигляду.
+    \item Звести подібні члени многочлена.
+\end{exlist}
+\end{rulebox}
+
+\begin{example}
+Зведіть многочлен \(5a^2ab - 4a^2b^2b^2 - 3ab \cdot 2ba + 4ab \cdot 0,5ab - 2,5a \cdot 2b \cdot a^2\) до стандартного вигляду.
+
+Зведемо кожний член многочлена до стандартного вигляду:
+\begin{align*}
+    +5a^2ab &= 5 \cdot (a^2 \cdot a) \cdot b = 5a^3b; \\
+    -4a^2b^2b^2 &= -4 \cdot a^2 \cdot b^{2+2} = -4a^2b^4; \\
+    -3ab \cdot 2ba &= (-3 \cdot 2) \cdot (a \cdot a) \cdot (b \cdot b) = -6a^2b^2; \\
+    +4ab \cdot 0,5ab &= (4 \cdot 0,5) \cdot (a \cdot a) \cdot (b \cdot b) = 2a^2b^2; \\
+    -2,5a \cdot 2b \cdot a^2 &= (-2,5 \cdot 2) \cdot (a \cdot a^2) \cdot b = -5a^3b.
+\end{align*}
+
+Складемо многочлен з одночленів, щойно зведених до стандартного вигляду:
+\[+5a^3b + (-4a^2b^4) + (-6a^2b^2) + (2a^2b^2) + (-5a^3b).\]
+
+Визначимо подібні доданки:
+\[\sglunderline{+5a^3b} + (-4a^2b^4) + (\dblunderline{-6a^2b^2}) + (\dblunderline{+2a^2b^2}) + (\sglunderline{-5a^3b}).\]
+
+Подібними є члени \(+5a^3b\) та \(-5a^3b\), тому що вони мають спільну буквену частину \(a^3b\). Зведемо подібні члени, виконавши додавання числових коефіцієнтів: \(+5-5=0\). Оскільки сума коефіцієнтів дорівнює \(0\), то цей доданок зникає.
+
+Подібними є також члени \(-6a^2b^2\) та \(+2a^2b^2\), тому що вони мають спільну буквену частину \(a^2b^2\). Зведемо подібні члени, виконавши додавання числових коефіцієнтів: \(-6+2=-4\). Буквену частину помножимо на отриманий числовий коефіцієнт та отримаємо \(-4a^2b^2\).
+
+Одночлен \(-4a^2b^4\) не має подібного, отже складемо многочлен з цього одночлена та зведеного члена \(-4a^2b^2\). Отримаємо відповідь:
+\[-4a^2b^2-4a^2b^4.\]
+\end{example}
+
+\begin{exercise}
+Зведіть многочлен до стандартного вигляду:
+\[3x^2xy - 5x^2y^2y - 2xy \cdot 3yx + 6xy \cdot 0,5xy - 1,5x \cdot 2y \cdot x^2.\]
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Складіть многочлен з одночленів:
+    \begin{exlist}
+        \item \(3m^2\), \(-5mn\), \(2n^2\), \(-7\);
+        \item \(-0,4x^3\), \(1,5x^2\), \(-6x\), \(8\).
+    \end{exlist}
+    \item Визначте, з яких членів складається многочлен \(4y^4 - 6y^3 + 2y^2 - y + 5\).
+    \item Визначте, які з виразів є многочленами. Якщо вираз є многочленом, назвіть його члени:
+    \begin{tasks}(2)
+        \task \(6x^2 - 3x + 4;\)
+        \task \(\dfrac{5m}{n} + 2m^2;\)
+        \task \(-1,8a^2b + 4ab - 3;\)
+        \task \(7p^3 \divc (4q) - p;\)
+        \task \(11c^5;\)
+        \task \(3m^2n - 0,5mn^3.\)
+    \end{tasks}
+    \item Класифікуйте многочлени за назвою:
+    \begin{tasks}(2)
+        \task \(-9a^3b;\)
+        \task \(2x^2 - 5x + 1;\)
+        \task \(y^4 + 3y^3 - y^2 + 2y - 8;\)
+        \task \(16m^2 - 9n^2;\)
+        \task \(-14;\)
+        \task \(0,3p^2q^4.\)
+    \end{tasks}
+    \item Визначте подібні члени многочлена:
+    \begin{exlist}
+        \item \(7x^3 + 3y^2 - 4x^3;\)
+        \item \(6a^4 - 2b^2 + 5a^4 + 8b^2 - c^3;\)
+        \item \(5m^2n^3 - 9m^2n^3 + 2n^3m^2;\)
+        \item \(8k^4 - 3k^4 + 2p^3 - 6 - 5k^4 + 7p^3 + 11 - 4t^2.\)
+    \end{exlist}
+    \item Зведіть подібні члени многочлена:
+    \begin{exlist}
+        \item \(7x^3 - 4y^2 + 3x^3 + 9y^2;\)
+        \item \(6a^2b - 2a^2b + 5ba^2 - 4;\)
+        \item \(5m^4 - 8n^2 + 4m^4 + 3n^2 - 2k^3;\)
+        \item \(4p^4 + 6q^3 - 9 - p^4 + 2q^3 + 15 - 5t^2 - 3p^4.\)
+    \end{exlist}
+    \item Визначте, які з многочленів записано у стандартному вигляді, і поясніть свою відповідь:
+    \begin{exlist}
+        \item \(5a^3 - 2a^2 + 7a - 1;\)
+        \item \(6x^2y + 4 - 3x^2y + xy;\)
+        \item \(8m^3n^2 - 3mn^4 + 5;\)
+        \item \(4b^2 \cdot 2b - 5b + 9.\)
+    \end{exlist}
+    \item Зведіть многочлен до стандартного вигляду:
+    \[4a^2ab - 3ab \cdot 2ab + 5a^2b^2 - 2a \cdot 2b \cdot a^2 + 7.\]
+\end{hwlist}
+\end{homework}
+
+\section{Додавання та віднімання многочленів}
+
+\subsection{Розкриття дужок}
+
+При виконанні дій з многочленами може виникнути потреба виконати \textbf{\textit{розкриття дужок}}. Залежно від того, який знак стоїть перед дужками: плюс чи мінус, розрізняють два правила для розкриття дужок.
+
+\begin{rulebox}
+\ruletitle Щоб розкрити дужки, перед якими стоїть знак плюс, потрібно записати без дужок доданки з їх власними знаками. Якщо перед дужкою не стоїть ніякого знаку, то вважатимемо, що перед нею стоїть знак плюс.
+
+Щоб розкрити дужки, перед якими стоїть знак мінус, потрібно записати без дужок всі доданки з протилежними знаками.
+\end{rulebox}
+
+\begin{example}
+Розкрийте дужки:
+\begin{exlist}
+    \item \(+(x^3-2x^2+1).\)
+
+    Оскільки перед дужкою стоїть знак плюс, то щоб розкрити дужки, потрібно записати доданки без дужок з їх власними знаками:
+    \[x^3-2x^2+1.\]
+
+    \item \((-2a+b-7a-2b+1).\)
+
+    Оскільки перед дужкою не стоїть ніякого знаку, то згідно з правилом перед дужкою стоїть знак плюс. Отже, потрібно записати всі доданки без дужок з власними знаками:
+    \[-2a+b-7a-2b+1.\]
+
+    \item \(-(-7m^2n+2m-n^3).\)
+
+    Оскільки перед дужкою стоїть знак мінус, то щоб розкрити дужки, потрібно записати доданки без дужок, змінивши їх знаки на протилежні:
+    \[7m^2n-2m+n^3.\]
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкрийте дужки:
+\begin{exlist}
+    \item \(+(a^3 - 4a^2 + 5);\)
+    \item \((-3x + 2y - 5x + y - 4);\)
+    \item \(-(-4p^2q + 3p - q^3).\)
+\end{exlist}
+\end{exercise}
+
+\subsection{Додавання многочленів}
+
+З многочленами можна виконувати дію додавання. Щоб додати многочлени, потрібно виконати наступну послідовність дій:
+
+\begin{rulebox}
+\textbf{\textit{Алгоритм додавання многочленів}}
+\begin{exlist}
+    \item Взяти кожний многочлен у дужки та записати їхню суму.
+    \item Розкрити дужки.
+    \item Звести многочлен до стандартного вигляду.
+\end{exlist}
+\end{rulebox}
+
+Результатом додавання многочленів є \underline{многочлен}.
+
+\begin{example}
+Знайдіть суму многочленів:
+\begin{exlist}
+    \item \(2x^2+3x^3-1\) та \(5x^3+3x^2+7.\)
+
+    Спочатку візьмемо кожний доданок у дужки та запишемо їх суму:
+    \[(2x^2+3x^3-1) + (5x^3+3x^2+7).\]
+    Далі розкриємо дужки. Оскільки перед обома дужками стоїть знак плюс, то дужки прибираємо та записуємо доданки в дужках із власними знаками:
+    \[2x^2+3x^3-1+5x^3+3x^2+7.\]
+    Отриманий многочлен не є многочленом стандартного вигляду, тому що є подібні члени: \(2x^2\) та \(3x^2\); \(3x^3\) та \(5x^3\); \(-1\) та \(7\). Зведемо подібні члени многочлена та отримаємо відповідь:
+    \[8x^3+5x^2+6.\]
+
+    \item \(a^3+3a^2+1\), \(2a^2-5\) та \(6-5a^2.\)
+
+    Спочатку візьмемо кожний доданок у дужки та запишемо їх суму:
+    \[(a^3+3a^2+1) + (2a^2-5) + (6-5a^2).\]
+    Далі розкриємо дужки. Оскільки перед всіма трьома дужками стоїть знак плюс, то дужки прибираємо та записуємо доданки в дужках із власними знаками:
+    \[a^3+3a^2+1+2a^2-5+6-5a^2.\]
+    Отриманий многочлен не є многочленом стандартного вигляду, тому що є подібні члени: \(3a^2\), \(2a^2\) та \(-5a^2\); \(1\), \(-5\) та \(6\). Зведемо подібні члени многочлена та отримаємо відповідь:
+    \[a^3+2.\]
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть суму многочленів:
+\begin{exlist}
+    \item \(4y^2 + 2y^3 - 3\) та \(6y^3 + 5y^2 + 8;\)
+    \item \(b^3 + 4b^2 - 2\), \(3b^2 + 7\) та \(1 - 7b^2.\)
+\end{exlist}
+\end{exercise}
+
+\subsection{Віднімання многочленів}
+
+З многочленами можна виконувати дію віднімання. Щоб відняти многочлени, потрібно виконати наступну послідовність дій:
+
+\begin{rulebox}
+\textbf{\textit{Алгоритм віднімання многочленів}}
+\begin{exlist}
+    \item Взяти кожний многочлен у дужки та записати їхню різницю.
+    \item Розкрити дужки.
+    \item Звести многочлен до стандартного вигляду.
+\end{exlist}
+\end{rulebox}
+
+Результатом віднімання многочленів є \underline{многочлен}.
+
+\begin{example}
+Знайдіть різницю многочленів:
+\begin{exlist}
+    \item \(4p^3+7p^2-p\) та \(2p^2+p.\)
+
+    Спочатку візьмемо кожний доданок у дужки та запишемо їх різницю:
+    \[(4p^3+7p^2-p) - (2p^2+p).\]
+    Далі розкриємо дужки. Оскільки перед першою дужкою стоїть знак плюс, то доданки записуємо без дужок з власними знаками. Перед другою дужкою стоїть знак мінус, тому доданки записуємо без дужок з протилежними знаками:
+    \[4p^3+7p^2-p-2p^2-p.\]
+    Отриманий многочлен не є многочленом стандартного вигляду, оскільки містить подібні члени: \(7p^2\) та \(-2p^2\); \(-p\) та \(-p\). Зведемо подібні члени многочлена та отримаємо відповідь:
+    \[4p^3+5p^2-2p.\]
+
+    \item \(m^2+2m-1\) та \(m^3+2m-1.\)
+
+    Спочатку візьмемо кожний доданок у дужки та запишемо їх різницю:
+    \[(m^2+2m-1) - (m^3+2m-1).\]
+    Далі розкриємо дужки. Оскільки перед першою дужкою стоїть знак плюс, то доданки записуємо без дужок з власними знаками. Перед другою дужкою стоїть знак мінус, тому доданки записуємо без дужок з протилежними знаками:
+    \[m^2+2m-1-m^3-2m+1.\]
+    Отриманий многочлен не є многочленом стандартного вигляду, оскільки містить подібні члени: \(2m\) та \(-2m\); \(-1\) та \(+1\). Зведемо подібні члени многочлена та отримаємо відповідь:
+    \[-m^3+m^2.\]
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть різницю многочленів:
+\begin{exlist}
+    \item \(5x^3 + 8x^2 - 2x\) та \(3x^2 + 4x;\)
+    \item \(a^2 + 5a - 3\) та \(a^3 + 5a - 3.\)
+\end{exlist}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Розкрийте дужки:
+    \begin{exlist}
+        \item \(+(m^3 - 5m^2 + 3);\)
+        \item \((-4a + 3b - 2a + 5b - 1);\)
+        \item \(-(-6x^2y + 4x - y^3).\)
+    \end{exlist}
+    \item Знайдіть суму многочленів:
+    \begin{exlist}
+        \item \(2m^3 - 3m^2 + 4\) та \(m^3 + 5m^2 - 9;\)
+        \item \(x^3 + 5x^2 - 3\), \(2x^2 + 8\) та \(4 - 7x^2.\)
+    \end{exlist}
+    \item Знайдіть різницю многочленів:
+    \begin{exlist}
+        \item \(7p^2 - 4p + 1\) та \(3p^2 - 4p + 6;\)
+        \item \(c^2 + 3c - 5\) та \(c^3 + 3c - 5.\)
+    \end{exlist}
+\end{hwlist}
+\end{homework}
+
+\section{Множення многочлена на одночлен}
+
+Нехай потрібно помножити многочлен \(a+b-c\) на одночлен \(m\):
+\[(a+b-c) \cdot m.\]
+
+Многочлен являє собою алгебраїчну суму, отже на підставі розподільної властивості множення можна записати:
+\[(a+b-c) \cdot m = am + bm - cm.\]
+
+Таким чином введемо \textbf{\textit{правило множення многочлена на одночлен}}:
+
+\begin{rulebox}
+\textbf{\textit{Правило множення многочлена на одночлен}}
+
+Щоб помножити многочлен на одночлен, потрібно помножити кожний член многочлена на цей одночлен та отримані добутки додати.
+\end{rulebox}
+
+Оскільки добуток не залежить від порядку розміщення множників, то це правило можна застосувати й для множення одночлена на многочлен.
+
+Результатом множення многочлена на одночлен є \underline{многочлен}.
+
+\begin{example}
+Виконайте множення одночлена на многочлен:
+\begin{exlist}
+    \item \(-4ax(3x^2-2ax+5a^2).\)
+
+    Виконуємо множення окремо кожного члена многочлена на одночлен \(-4ax\):
+    \begin{gather*}
+        -4ax \cdot 3x^2 = (-4 \cdot 3) \cdot (x \cdot x^2) \cdot a = -12ax^3; \\
+        -4ax \cdot (-2ax) = (-4 \cdot (-2)) \cdot (a \cdot a) \cdot (x \cdot x) = 8a^2x^2; \\
+        -4ax \cdot 5a^2 = (-4 \cdot 5) \cdot (a \cdot a^2) \cdot x = -20a^3x.
+    \end{gather*}
+    Тепер додамо отримані добутки та отримаємо відповідь:
+    \[-4ax(3x^2-2ax+5a^2) = -12ax^3+8a^2x^2-20a^3x.\]
+
+    \item \(-3b^2(4b^3-2b^2+3b-8).\)
+    \begin{flalign*}
+        &-3b^2(4b^3-2b^2+3b-8) = &\\
+        &= -3b^2 \cdot 4b^3 + (-3b^2) \cdot (-2b^2) + (-3b^2) \cdot 3b + (-3b^2) \cdot (-8) = &\\
+        &= -12b^5 + 6b^4 + (-9b^3) + 24b^2 = &\\
+        &= -12b^5 + 6b^4 - 9b^3 + 24b^2. &
+    \end{flalign*}
+
+    \item \((3x^2-4x+12) \cdot (-0,1x^3).\)
+    \begin{flalign*}
+        &(3x^2-4x+12) \cdot (-0,1x^3) = &\\
+        &= -0,1x^3 \cdot 3x^2 + (-0,1x^3) \cdot (-4x) + (-0,1x^3) \cdot 12 = &\\
+        &= -0,3x^5 + 0,4x^4 + (-1,2x^3) = &\\
+        &= -0,3x^5 + 0,4x^4 - 1,2x^3. &
+    \end{flalign*}
+
+    \item \(7ab(2a^2b-3ab^2-3a^3).\)
+    \begin{flalign*}
+        &7ab(2a^2b-3ab^2-3a^3) = &\\
+        &= 7ab \cdot 2a^2b + 7ab \cdot (-3ab^2) + 7ab \cdot (-3a^3) = &\\
+        &= 14a^3b^2 + (-21a^2b^3) + (-21a^4b) = &\\
+        &= 14a^3b^2 - 21a^2b^3 - 21a^4b. &
+    \end{flalign*}
+
+    \item \((p^2q^3-2pq^4+3p^3) \cdot 5p^3q^2.\)
+    \begin{flalign*}
+        &(p^2q^3-2pq^4+3p^3) \cdot 5p^3q^2 = &\\
+        &= 5p^3q^2 \cdot p^2q^3 + 5p^3q^2 \cdot (-2pq^4) + 5p^3q^2 \cdot 3p^3 = &\\
+        &= 5p^5q^5 + (-10p^4q^6) + 15p^6q^2 = &\\
+        &= 5p^5q^5 - 10p^4q^6 + 15p^6q^2. &
+    \end{flalign*}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте множення одночлена на многочлен:
+\begin{exlist}
+    \item \(-3my(2y^2 - 4my + 3m^2);\)
+    \item \(-2a^2(5a^3 - 3a^2 + 4a - 6);\)
+    \item \((5x^2 - 2x + 8) \cdot (-0,2x^3);\)
+    \item \(4xy(3x^2y - 2xy^2 - 5x^3).\)
+\end{exlist}
+\end{exercise}
+
+Множення многочлена на одночлен можна також застосовувати для спрощення виразів. Розглянемо приклади.
+
+\begin{example}
+Спростіть вираз:
+\begin{exlist}
+    \item \(5(x-3) - 2(x-3).\)
+    \begin{flalign*}
+        &5(x-3) - 2(x-3) = &\\
+        &= 5 \cdot x + (-5) \cdot 3 + (-2) \cdot x + (-2) \cdot (-3) = &\\
+        &= \sglunderline{5x} - \dblunderline{15} - \sglunderline{2x} + \dblunderline{6} = &\\
+        &= 3x - 9. &
+    \end{flalign*}
+
+    \item \(2b(b-3) - 5b(b+7).\)
+    \begin{flalign*}
+        &2b(b-3) - 5b(b+7) = &\\
+        &= 2b \cdot b + 2b \cdot (-3) + (-5b) \cdot b + (-5b) \cdot 7 = &\\
+        &= \sglunderline{2b^2} - \dblunderline{6b} - \sglunderline{5b^2} - \dblunderline{35b} = &\\
+        &= -3b^2 - 41b. &
+    \end{flalign*}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Спростіть вираз:
+\begin{exlist}
+    \item \(6(a-2) - 3(a-4);\)
+    \item \(3x(x-4) - 4x(x+5).\)
+\end{exlist}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Виконайте множення одночлена на многочлен:
+    \begin{exlist}
+        \item \(-5a^2(3a^2 - 2a + 4);\)
+        \item \(-4b^2(2b^3 - 5b^2 + b - 3);\)
+        \item \((4m^2 - 6m + 10) \cdot (-0,5m^3);\)
+        \item \(3pq(2p^2q - 5pq^2 + q^3).\)
+    \end{exlist}
+    \item Спростіть вираз:
+    \begin{exlist}
+        \item \(4(2x - 3) - 3(x - 5);\)
+        \item \(5a(a - 2) - 2a(3a + 4).\)
+    \end{exlist}
+\end{hwlist}
+\end{homework}
+
+\section{Множення многочлена на многочлен}
+
+Нехай потрібно помножити многочлен \(a+b-c\) на многочлен \(m-n\) -- це можна записати так:
+\[(a+b-c)(m-n).\]
+
+Будемо розглядати многочлен \(m-n\) як одночлен. Для зручності позначимо його літерою \(t\) та виконаймо множення многочлена на одночлен:
+\[(a+b-c)t = at + bt - ct.\]
+
+Тепер у вираз \(at+bt-ct\) підставимо замість \(t\) многочлен \(m-n\) та отримаємо наступне:
+\[at+bt-ct = a(m-n) + b(m-n) - c(m-n).\]
+
+Кожний доданок являє собою добуток одночлена на многочлен, тому знову скористаємося правилом множення многочлена на одночлен:
+\[(am-an) + (bm-bn) + (-cm+cn).\]
+
+Розкриємо дужки та отримаємо кінцеву відповідь:
+\[(a+b-c)(m-n) = am - an + bm - bn - cm + cn.\]
+
+Многочлен \(am-an+bm-bn-cm+cn\) є сумою всіх одночленів, які одержано множенням кожного члена многочлена \(a+b-c\) на кожний член многочлена \(m-n\).
+
+Приходимо до \textbf{\textit{правила множення многочлена на многочлен}}:
+
+\begin{rulebox}
+\textbf{\textit{Правило множення многочлена на многочлен}}
+
+Щоб помножити многочлен на многочлен, потрібно кожний член одного многочлена помножити на кожний член другого многочлена та одержані добутки додати.
+\end{rulebox}
+
+Звичайно, при множенні членів першого многочлена на члени другого многочлена потрібно керуватися правилом множення одночленів, приділяючи особливу увагу знакам: однакові знаки при множенні дають плюс, а різні знаки при множенні дають мінус.
+
+\begin{example}
+Виконайте множення многочлена на многочлен та зведіть отриманий многочлен до стандартного вигляду:
+\begin{exlist}
+    \item \((a-b)(x+m).\)
+
+    Помножимо перший член першого многочлена \(a\) на другий многочлен \(x+m\):
+    \[a(x+m) = ax + am.\]
+    Помножимо другий член першого многочлена \(-b\) на другий многочлен \(x+m\):
+    \[-b(x+m) = -bx - bm.\]
+    Тепер додамо отримані добутки. Результатом буде многочлен стандартного вигляду:
+    \[ax + am + (-bx) + (-bm) = ax + am - bx - bm.\]
+
+    \item \((a+3)(a+2).\)
+
+    Помножимо перший член першого многочлена \(a\) на другий многочлен \(a+2\):
+    \[a(a+2) = a \cdot a + a \cdot 2 = a^2 + 2a.\]
+    Помножимо другий член першого многочлена \(3\) на другий многочлен \(a+2\):
+    \[3(a+2) = 3 \cdot a + 3 \cdot 2 = 3a + 6.\]
+    Тепер додамо отримані добутки. Результатом буде наступний многочлен:
+    \[a^2 + 2a + 3a + 6.\]
+    Отриманий многочлен є многочленом не стандартного вигляду, тому що він містить подібні доданки. Зведемо їх та отримаємо кінцеву відповідь:
+    \[a^2 + (2a + 3a) + 6 = a^2 + 5a + 6.\]
+
+    \item \((a+x-3)(n+2).\)
+
+    Помножимо перший член першого многочлена \(a\) на другий многочлен \(n+2\):
+    \[a(n+2) = a \cdot n + a \cdot 2 = an + 2a.\]
+    Помножимо другий член першого многочлена \(x\) на другий многочлен \(n+2\):
+    \[x(n+2) = x \cdot n + x \cdot 2 = nx + 2x.\]
+    Помножимо третій член першого многочлена \(-3\) на другий многочлен \(n+2\):
+    \[-3(n+2) = -3 \cdot n + (-3) \cdot 2 = -3n - 6.\]
+    Тепер додамо отримані добутки. Результатом буде многочлен стандартного вигляду:
+    \[an + 2a + nx + 2x + (-3n) + (-6) = an + 2a + nx + 2x - 3n - 6.\]
+
+    \item \((3m+2n)(9m^2-6mn+4n^2).\)
+
+    Помножимо перший член першого многочлена \(3m\) на другий многочлен \(9m^2-6mn+4n^2\):
+    \begin{gather*}
+        3m(9m^2-6mn+4n^2) = 3m \cdot 9m^2 + 3m \cdot (-6mn) + 3m \cdot 4n^2 = \\
+        = 27m^3 - 18m^2n + 12mn^2.
+    \end{gather*}
+    Помножимо другий член першого многочлена \(2n\) на другий многочлен \(9m^2-6mn+4n^2\):
+    \begin{gather*}
+        2n(9m^2-6mn+4n^2) = 2n \cdot 9m^2 + 2n \cdot (-6mn) + 2n \cdot 4n^2 = \\
+        = 18m^2n - 12mn^2 + 8n^3.
+    \end{gather*}
+    Тепер додамо отримані добутки. Результатом буде наступний многочлен:
+    \[27m^3 - 18m^2n + 12mn^2 + 18m^2n - 12mn^2 + 8n^3.\]
+    Отриманий многочлен є многочленом не стандартного вигляду, тому що він містить подібні доданки. Зведемо їх та отримаємо кінцеву відповідь:
+    \begin{gather*}
+        27m^3 + (-18m^2n + 18m^2n) + (12mn^2 - 12mn^2) + 8n^3 = \\
+        = 27m^3 + 8n^3.
+    \end{gather*}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте множення многочлена на многочлен та зведіть отриманий многочлен до стандартного вигляду:
+\begin{tasks}(2)
+    \task \((c-d)(y+k);\)
+    \task \((x+4)(x+5);\)
+    \task \((b+y-2)(p+3);\)
+    \task \((2a+3b)(4a^2-6ab+9b^2).\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Запишіть вираз у вигляді многочлена:
+\begin{exlist}
+    \item \((x-y)^2.\)
+
+    Скористаємося означенням степеня та подамо його у вигляді добутку:
+    \[(x-y)^2 = (x-y)(x-y).\]
+    Отриманий добуток є множенням двох многочленів. Виконаймо множення та зведемо результат до стандартного вигляду:
+    \[(x-y)(x-y) = x^2 - \dblunderline{xy} - \dblunderline{yx} + y^2 = x^2 - 2xy + y^2.\]
+
+    \item \((p+2a)^2.\)
+    \begin{flalign*}
+        &(p+2a)^2 = (p+2a)(p+2a) = p \cdot p + p \cdot 2a + 2a \cdot p + 2a \cdot 2a = &\\
+        &= p^2 + \dblunderline{2ap} + \dblunderline{2ap} + 4a^2 = p^2 + 4ap + 4a^2. &
+    \end{flalign*}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Запишіть вираз у вигляді многочлена (виконавши множення многочлена на многочлен):
+\begin{tasks}(2)
+    \task \((a-b)^2;\)
+    \task \((m+3n)^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Виконайте множення многочленів та зведіть результат до стандартного вигляду:
+    \begin{tasks}(2)
+        \task \((m-n)(p-q);\)
+        \task \((x+2)(x-5);\)
+        \task \((a+b-4)(c+2);\)
+        \task \((x-2)(x^2+2x+4).\)
+    \end{tasks}
+    \item Запишіть вираз у вигляді многочлена (виконавши множення многочлена на многочлен):
+    \begin{tasks}(2)
+        \task \((y+3)^2;\)
+        \task \((2a-b)^2.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Формули квадрата суми та квадрата різниці}
+
+\subsection{Формули скороченого множення (ФСМ)}
+
+При виконанні різних перетворень алгебри зустрічаються часто деякі окремі випадки множення. Вирази, що при цьому отримують, корисно запам'ятати напам'ять, щоб надалі, коли ці випадки зустрінуться, можна було відразу написати результат, не виконуючи щоразу почленного множення. Рівності, що виражають ці окремі випадки множення, називаються \textbf{\textit{формулами скороченого множення}}, скорочено ФСМ.
+
+\subsection{Формула квадрата суми}
+
+Перша формула, з якою вам доведеться познайомитися, називається квадратом суми. Вона виникає, коли потрібно піднести суму двох виразів до другого степеня.
+
+Наприклад, нехай потрібно піднести суму \(a+b\) до другого степеня. Це можна записати наступним чином:
+\[(a+b)^2.\]
+
+Подамо степінь у вигляді добутку:
+\[(a+b)^2 = (a+b)(a+b).\]
+
+Отримали вираз, що являє собою добуток двох многочленів. Виконаємо множення та зведемо отриманий результат до стандартного вигляду:
+\[(a+b)^2 = (a+b)(a+b) = a^2 + ab + ba + b^2 = a^2 + 2ab + b^2.\]
+
+Отже,
+
+\begin{formulabox}
+\(\displaystyle (a+b)^2 = a^2 + 2ab + b^2.\)
+\end{formulabox}
+
+Потрібно знати також й словесне формулювання цієї формули:
+
+\begin{rulebox}
+Квадрат суми двох виразів дорівнює квадрату першого виразу, плюс подвоєний добуток першого виразу на другий, плюс квадрат другого виразу.
+\end{rulebox}
+
+\subsection{Формула квадрата різниці}
+
+Формула виникає тоді, коли потрібно піднести різницю двох виразів до другого степеня.
+
+Наприклад, нехай потрібно піднести різницю \(a-b\) до другого степеня. Це можна записати наступним чином:
+\[(a-b)^2.\]
+
+Подамо степінь у вигляді добутку:
+\[(a-b)^2 = (a-b)(a-b).\]
+
+Отримали вираз, що являє собою добуток двох многочленів. Виконаємо множення та зведемо отриманий результат до стандартного вигляду:
+\[(a-b)^2 = (a-b)(a-b) = a^2 - ab - ba + b^2 = a^2 - 2ab + b^2.\]
+
+Отже,
+
+\begin{formulabox}
+\(\displaystyle (a-b)^2 = a^2 - 2ab + b^2.\)
+\end{formulabox}
+
+Потрібно знати також й словесне формулювання цієї формули:
+
+\begin{rulebox}
+Квадрат різниці двох виразів дорівнює квадрату першого виразу, мінус подвоєний добуток першого виразу на другий, плюс квадрат другого виразу.
+\end{rulebox}
+
+\begin{example}
+Подайте вираз у вигляді многочлена:
+\begin{tasks}(2)
+    \task \((a+m)^2 = a^2 + 2am + m^2.\)
+    \task \((x+p)^2 = x^2 + 2px + p^2.\)
+    \task \((b-x)^2 = b^2 - 2bx + x^2.\)
+    \task \((m-y)^2 = m^2 - 2my + y^2.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Подайте вираз у вигляді многочлена:
+\begin{tasks}(2)
+    \task \((c+d)^2;\)
+    \task \((y+k)^2;\)
+    \task \((a-p)^2;\)
+    \task \((n-t)^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Піднесіть до квадрата:
+\begin{exlist}
+    \item \((x-9)^2 = x^2 - 2 \cdot x \cdot 9 + 9^2 = x^2 - 18x + 81.\)
+    \item \((a+3)^2 = a^2 + 2 \cdot a \cdot 3 + 3^2 = a^2 + 6a + 9.\)
+    \item \((2x+5)^2 = (2x)^2 + 2 \cdot 2x \cdot 5 + 5^2 = 4x^2 + 20x + 25.\)
+    \item \((7b-4)^2 = (7b)^2 - 2 \cdot 7b \cdot 4 + 4^2 = 49b^2 - 56b + 16.\)
+    \item \(\left(\dfrac{1}{2}m - 2n\right)^2 = \left(\dfrac{1}{2}m\right)^2 - \cancel{2}^1 \cdot \dfrac{1}{\cancel{2}_1}m \cdot 2n + (2n)^2 = \dfrac{1}{4}m^2 - 2mn + 4n^2.\)
+    \item \((0,5p+2q)^2 = (0,5p)^2 + 2 \cdot 0,5p \cdot 2q + (2q)^2 = 0,25p^2 + 2pq + 4q^2.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Піднесіть до квадрата:
+\begin{tasks}(2)
+    \task \((y-7)^2;\)
+    \task \((m+6)^2;\)
+    \task \((3a+4)^2;\)
+    \task \((5x-2)^2;\)
+    \task \(\left(\dfrac{1}{3}a - 3b\right)^2;\)
+    \task \((0,4c+5d)^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Спростіть вираз:
+\begin{exlist}
+    \item \((3a+1)^2 - 1.\)
+
+    Вимога спростити вираз у цьому завданні означає розкрити дужки із застосуванням формул скороченого множення та звести отриманий результат до стандартного вигляду.
+    \begin{steptable}
+        (3a+1)^2 - 1 = & розкриваємо дужки \\[4pt]
+        = 9a^2 + 6a + \dblunderline{1} - \dblunderline{1} = 9a^2 + 6a. & зводимо подібні доданки та записуємо відповідь.
+    \end{steptable}
+
+    \item \((4a+8)^2 - 16(a^2+4).\)
+    \begin{steptable}
+        (4a+8)^2 - 16(a^2+4) = & розкриваємо перші дужки \\[4pt]
+        = 16a^2 + 64a + 64 - 16(a^2+4) = & розкриваємо другі дужки \\[4pt]
+        = \sglunderline{\cancel{16a^2}} + 64a + \dblunderline{\cancel{64}} - \sglunderline{\cancel{16a^2}} - \dblunderline{\cancel{64}} = 64a. & зводимо подібні доданки та записуємо відповідь.
+    \end{steptable}
+
+    \item \((x+4)^2 + (x+1)(x-9).\)
+    \begin{steptable}
+        (x+4)^2 + (x+1)(x-9) = & розкриваємо перші дужки \\[4pt]
+        = x^2 + 8x + 16 + (x+1)(x-9) = & розкриваємо другі дужки \\[4pt]
+        = \sglunderline{x^2} + \dblunderline{8x} + \triunderline{16} + \sglunderline{x^2} - \dblunderline{9x} + \dblunderline{x} - \triunderline{9} = & зводимо подібні доданки \\[4pt]
+        = 2x^2 + 7. & записуємо відповідь.
+    \end{steptable}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Спростіть вираз:
+\begin{exlist}
+    \item \((2x+3)^2 - 9;\)
+    \item \((3m+6)^2 - 9(m^2+4);\)
+    \item \((a+5)^2 + (a+2)(a-7).\)
+\end{exlist}
+\end{exercise}
+
+\subsection{Перетворення виразів за допомогою формул квадрата суми та квадрата різниці}
+
+Вам вже відомо, що квадрати двох протилежних чисел є рівними, тому, підносячи до квадрата вирази вигляду \(-a-b\) та \(-a+b\), доцільно попередньо замінити їх на протилежні їм вирази:
+
+\begin{rulebox}
+\setlength{\abovedisplayskip}{0pt}
+\begin{gather*}
+(-a-b)^2 = (a+b)^2 = a^2 + 2ab + b^2; \\
+(-a+b)^2 = (b-a)^2 = (a-b)^2 = a^2 - 2ab + b^2.
+\end{gather*}
+\end{rulebox}
+
+Доведення:
+\begin{gather*}
+    (-a-b)^2 = (-(a+b))^2 = (-1)^2 (a+b)^2 = (a+b)^2. \\
+    (-a+b)^2 = (b-a)^2 = b^2 - 2ba + a^2 = a^2 - 2ab + b^2 = (a-b)^2.
+\end{gather*}
+
+\begin{example}
+Перетворити на многочлен:
+\begin{exlist}
+    \item \((-x-6m)^2 = (x+6m)^2 = x^2 + 12xm + 36m^2.\)
+    \item \((-2p^2+9q)^2 = (9q-2p^2)^2 = 81q^2 - 36p^2q + 4p^4.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Перетворіть на многочлен:
+\begin{tasks}(2)
+    \task \((-a-5b)^2;\)
+    \task \((-3x^2+7y)^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Спростити вираз \((-5m^3-2n^2)^2 + (2m^3-5n^2)^2.\)
+\begin{flalign*}
+    &(-5m^3-2n^2)^2 + (2m^3-5n^2)^2 = (5m^3+2n^2)^2 + (2m^3-5n^2)^2 = &\\
+    &= \sglunderline{25m^6} + \dblunderline{20m^3n^2} + \triunderline{4n^4} + \sglunderline{4m^6} - \dblunderline{20m^3n^2} + \triunderline{25n^4} = 29m^6 + 29n^4. &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Спростіть вираз \((-4a^3 - 3b^2)^2 + (3a^3 - 4b^2)^2.\)
+\end{exercise}
+
+\subsection{Обчислення квадратів чисел за допомогою формул квадрата суми та квадрата різниці}
+
+Формули квадрата суми та квадрата різниці можна використовувати для піднесення до другого степеня чисел, які трохи більше або менше за «кругле».
+
+\begin{example}
+Обчислити:
+\begin{exlist}
+    \item \((100+2)^2 = 100^2 + 2 \cdot 100 \cdot 2 + 2^2 = 10000 + 400 + 4 = 10404.\)
+    \item \((40-1)^2 = 40^2 - 2 \cdot 40 \cdot 1 + 1^2 = 1600 - 80 + 1 = 1521.\)
+    \item \(501^2 = (500+1)^2 = 500^2 + 2 \cdot 500 \cdot 1 + 1^2 = 250000 + 1000 + 1 = 251001.\)
+    \item \(89^2 = (90-1)^2 = 90^2 - 2 \cdot 90 \cdot 1 + 1^2 = 8100 - 180 + 1 = 7921.\)
+    \item \(4,02^2 = (4+0,02)^2 = 4^2 + 2 \cdot 4 \cdot 0,02 + 0,02^2 = 16 + 0,16 + 0,0004 = 16,1604.\)
+    \item \(2,9^2 = (3-0,1)^2 = 3^2 - 2 \cdot 3 \cdot 0,1 + 0,1^2 = 9 - 0,6 + 0,01 = 8,41.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Обчисліть за допомогою формул квадрата суми та квадрата різниці:
+\begin{tasks}(2)
+    \task \(103^2;\)
+    \task \(59^2;\)
+    \task \(301^2;\)
+    \task \(79^2;\)
+    \task \(3,02^2;\)
+    \task \(4,9^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Подайте вираз у вигляді многочлена:
+    \begin{tasks}(2)
+        \task \((p+q)^2;\)
+        \task \((m+k)^2;\)
+        \task \((x-a)^2;\)
+        \task \((b-c)^2.\)
+    \end{tasks}
+    \item Піднесіть до квадрата:
+    \begin{tasks}(2)
+        \task \((a-8)^2;\)
+        \task \((x+5)^2;\)
+        \task \((4m+3)^2;\)
+        \task \((6p-5)^2;\)
+        \task \(\left(\dfrac{1}{4}x - 4y\right)^2;\)
+        \task \((0,2a+5b)^2.\)
+    \end{tasks}
+    \item Спростіть вираз:
+    \begin{exlist}
+        \item \((5a-2)^2 - 25a^2;\)
+        \item \((2p+4)^2 - 4(p^2+4);\)
+        \item \((x+3)^2 + (x-2)(x+4).\)
+    \end{exlist}
+    \item Перетворіть на многочлен:
+    \begin{tasks}(2)
+        \task \((-2m-7n)^2;\)
+        \task \((-p^2+4q)^2.\)
+    \end{tasks}
+    \item Спростіть вираз \((-3x^3 - 2y^2)^2 + (2x^3 - 3y^2)^2.\)
+    \item Обчисліть за допомогою формул квадрата суми та квадрата різниці:
+    \begin{tasks}(2)
+        \task \(201^2;\)
+        \task \(69^2;\)
+        \task \(402^2;\)
+        \task \(98^2;\)
+        \task \(2,03^2;\)
+        \task \(5,9^2.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Формула множення різниці двох виразів на їх суму}
+
+Нехай потрібно помножити різницю двох виразів \(a-b\) на їх суму \(a+b\). Це можна записати наступним чином:
+\[(a-b)(a+b).\]
+
+Отриманий вираз є добутком двох многочленів. Виконаймо множення та зведемо отриманий результат до стандартного вигляду:
+\[(a-b)(a+b) = a^2 + \dblunderline{\cancel{ab}} - \dblunderline{\cancel{ba}} - b^2 = a^2 - b^2.\]
+
+Отже,
+\begin{formulabox}
+\(\displaystyle (a-b)(a+b) = a^2 - b^2.\)
+\end{formulabox}
+
+Потрібно знати також й словесне формулювання цієї формули:
+
+\begin{rulebox}
+Добуток різниці двох виразів на їх суму дорівнює різниці квадратів цих виразів.
+\end{rulebox}
+
+Оскільки операція множення має переставну властивість, то формула працює також, коли потрібно помножити суму двох виразів на їх різницю.
+
+\begin{example}
+Виконайте множення:
+\begin{tasks}(2)
+    \task \((c-d)(c+d) = c^2 - d^2;\)
+    \task \((p+a)(p-a) = p^2 - a^2.\)
+\end{tasks}
+\end{example}
+
+\begin{exercise}
+Виконайте множення:
+\begin{tasks}(2)
+    \task \((m-n)(m+n);\)
+    \task \((x+y)(x-y).\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Виконайте множення:
+\begin{exlist}
+    \item \((p-9)(p+9) = p^2 - 9^2 = p^2 - 81.\)
+    \item \((5+x)(5-x) = 5^2 - x^2 = 25 - x^2.\)
+    \item \((3-c)(3+c) = 3^2 - c^2 = 9 - c^2.\)
+    \item \((7+y)(y-7) = y^2 - 7^2 = y^2 - 49.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Виконайте множення:
+\begin{tasks}(2)
+    \task \((a-8)(a+8);\)
+    \task \((6+b)(6-b);\)
+    \task \((4-m)(4+m);\)
+    \task \((9+x)(x-9).\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Подайте добуток у вигляді многочлена:
+\begin{exlist}
+    \item \((2x-3)(2x+3) = (2x)^2 - 3^2 = 4x^2 - 9.\)
+    \item \((3p+8)(3p-8) = (3p)^2 - 8^2 = 9p^2 - 64.\)
+    \item \((4+5a)(5a-4) = (5a)^2 - 4^2 = 25a^2 - 16.\)
+    \item \((3m-4p)(4p+3m) = (3m)^2 - (4p)^2 = 9m^2 - 16p^2.\)
+    \item \((7a+10b)(10b-7a) = (10b)^2 - (7a)^2 = 100b^2 - 49a^2.\)
+    \item \(\left(\dfrac{1}{4}p - \dfrac{1}{7}q\right)\left(\dfrac{1}{7}q + \dfrac{1}{4}p\right) = \left(\dfrac{1}{4}p\right)^2 - \left(\dfrac{1}{7}q\right)^2 = \dfrac{1}{16}p^2 - \dfrac{1}{49}q^2.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Подайте добуток у вигляді многочлена:
+\begin{tasks}(2)
+    \task \((3a-5)(3a+5);\)
+    \task \((4x+7)(4x-7);\)
+    \task \((6+7b)(7b-6);\)
+    \task \((2p-5q)(5q+2p);\)
+    \task \((8m+9n)(9n-8m);\)
+    \task \(\left(\dfrac{1}{3}a - \dfrac{1}{5}b\right)\left(\dfrac{1}{5}b + \dfrac{1}{3}a\right).\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Застосування формули множення різниці двох виразів на їх суму для спрощення виразів}
+
+\begin{example}
+Спростіть вираз:
+\begin{exlist}
+    \item \(16 + (3a+4)(3a-4).\)
+    \begin{steptable}
+        16 + (3a+4)(3a-4) = & розкриваємо дужки \\[4pt]
+        = 16 + (3a)^2 - 4^2 = & підносимо до квадрата \\[4pt]
+        = \dblunderline{\cancel{16}} + 9a^2 - \dblunderline{\cancel{16}} = 9a^2. & зводимо подібні члени та записуємо відповідь.
+    \end{steptable}
+
+    \item \((a+3)^2 - (a+3)(a-3).\)
+    \begin{steptable}
+        (a+3)^2 - (a+3)(a-3) = & розкриваємо перші дужки \\[4pt]
+        = a^2 + 6a + 9 - (a+3)(a-3) = & розкриваємо другі дужки \\[4pt]
+        = a^2 + 6a + 9 - (a^2-9) = & розкриваємо треті дужки \\[4pt]
+        = \dblunderline{\cancel{a^2}} + 6a + 9 - \dblunderline{\cancel{a^2}} + 9 = 6a + 18. & зводимо подібні члени та записуємо відповідь.
+    \end{steptable}
+
+    \item \((8x-3y)(8x+3y) - (3x-8y)^2.\)
+    \begin{steptable}
+        (8x-3y)(8x+3y) - (3x-8y)^2 = & розкриваємо перші дужки \\[4pt]
+        = 64x^2 - 9y^2 - (3x-8y)^2 = & розкриваємо другі дужки \\[4pt]
+        = 64x^2 - 9y^2 - (9x^2 - 48xy + 64y^2) = & розкриваємо треті дужки \\[4pt]
+        = \sglunderline{64x^2} - \dblunderline{9y^2} - \sglunderline{9x^2} + 48xy - \dblunderline{64y^2} = & зводимо подібні члени \\[4pt]
+        = 55x^2 + 48xy - 73y^2. & записуємо відповідь.
+    \end{steptable}
+
+    \item \((a-b)(a+b)(a^2+b^2).\)
+    \begin{steptable}
+        (a-b)(a+b)(a^2+b^2) = & перші дві дужки множимо за допомогою формули добутку різниці двох виразів на їх суму \\[4pt]
+        = (a^2-b^2)(a^2+b^2) = & отримані многочлени знову множимо із застосуванням формули добутку різниці двох виразів на їх суму \\[4pt]
+        = (a^2)^2 - (b^2)^2 = a^4 - b^4. & підносимо до степеня та записуємо відповідь.
+    \end{steptable}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Спростіть вираз:
+\begin{exlist}
+    \item \(25 + (4x+5)(4x-5);\)
+    \item \((m+4)^2 - (m+4)(m-4);\)
+    \item \((5a-2b)(5a+2b) - (2a-5b)^2;\)
+    \item \((x-y)(x+y)(x^2+y^2).\)
+\end{exlist}
+\end{exercise}
+
+\subsection{Застосування формули множення різниці двох виразів на їх суму під час обчислення виразів}
+
+Формулу множення різниці двох виразів на їх суму можна використовувати для множення двох чисел, одне з яких більше, а друге менше на одне й те саме число.
+
+\begin{example}
+Обчисліть:
+\begin{exlist}
+    \item \((40-1)(40+1) = 40^2 - 1^2 = 1600 - 1 = 1599.\)
+    \item \(81 \cdot 79 = (80+1)(80-1) = 80^2 - 1^2 = 6400 - 1 = 6399.\)
+    \item \(1002 \cdot 998 = (1000+2)(1000-2) = 1000^2 - 2^2 = 1000000 - 4 = 999996.\)
+    \item \(1,03 \cdot 0,97 = (1+0,03)(1-0,03) = 1^2 - 0,03^2 = 1 - 0,0009 = 0,9991.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Обчисліть:
+\begin{tasks}(2)
+    \task \((50-1)(50+1);\)
+    \task \(71 \cdot 69;\)
+    \task \(1003 \cdot 997;\)
+    \task \(1,02 \cdot 0,98.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Виконайте множення:
+    \begin{tasks}(2)
+        \task \((k-t)(k+t);\)
+        \task \((b+m)(b-m).\)
+    \end{tasks}
+    \item Виконайте множення:
+    \begin{tasks}(2)
+        \task \((x-6)(x+6);\)
+        \task \((8+y)(8-y);\)
+        \task \((7-p)(7+p);\)
+        \task \((10+a)(a-10).\)
+    \end{tasks}
+    \item Подайте добуток у вигляді многочлена:
+    \begin{tasks}(2)
+        \task \((5m-2)(5m+2);\)
+        \task \((2a+9)(2a-9);\)
+        \task \((3+4x)(4x-3);\)
+        \task \((6a-7b)(7b+6a);\)
+        \task \((5p+8q)(8q-5p);\)
+        \task \(\left(\dfrac{1}{2}m - \dfrac{1}{9}n\right)\left(\dfrac{1}{9}n + \dfrac{1}{2}m\right).\)
+    \end{tasks}
+    \item Спростіть вираз:
+    \begin{exlist}
+        \item \(36 + (5a+6)(5a-6);\)
+        \item \((x+5)^2 - (x+5)(x-5);\)
+        \item \((4m-3n)(4m+3n) - (3m-4n)^2;\)
+        \item \((p-q)(p+q)(p^2+q^2).\)
+    \end{exlist}
+    \item Обчисліть:
+    \begin{tasks}(2)
+        \task \((60-1)(60+1);\)
+        \task \(91 \cdot 89;\)
+        \task \(1004 \cdot 996;\)
+        \task \(2,01 \cdot 1,99.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Розкладання многочленів на множники. Винесення спільного множника за дужки}
+
+\subsection{Розкладання многочленів на множники}
+
+У 5 класі ви проходили розкладання складених чисел на прості множники, тобто подавали натуральні числа у вигляді добутку. Так ось подати у вигляді добутку можна і деякі многочлени. Візьмемо, наприклад, многочлен \(5x-5y\). Його можна подати у вигляді добутку \(5(x-y)\). Кажуть, що \textbf{\textit{многочлен розклали на множники}}.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Розкласти многочлен на множники}} означає подати його у вигляді добутку одночлена на многочлен або у вигляді добутку кількох многочленів так, щоб цей добуток був тотожно рівний даному многочлену.
+\end{rulebox}
+
+Існують різні способи розкладання многочленів на множники, такі як:
+\begin{exlist}
+    \item Винесення спільного множника за дужки;
+    \item Метод групування;
+    \item Із застосуванням формул скороченого множення.
+\end{exlist}
+
+Всі способи будуть розглянуті в курсі алгебри 7 класу, але почнемо із розкладання многочленів на множники способом винесення спільного множника за дужки.
+
+\subsection{Винесення спільного множника за дужки}
+
+Многочлен \(5x-5y\) подали як добуток числа 5 та многочлена \(x-y\). Число 5 називається спільним множником многочлена. Дамо означення цьому поняттю.
+
+\begin{rulebox}
+\deftitle \textbf{\textit{Спільний множник многочлена}} -- це цілий вираз (одночлен або многочлен), на який ділиться без остачі кожен член многочлена.
+\end{rulebox}
+
+Щоб розкласти многочлен на множники способом винесення спільного множника за дужки, потрібно знайти спільний множник його членів. Залежно від того, є спільний множник одночленом чи многочленом, послідовність дій для знаходження спільного множника буде відрізнятися.
+
+Розглянемо, як знайти спільний множник одночленів, якщо він є одночленом.
+
+\begin{rulebox}
+\textbf{\textit{Правило знаходження спільного множника одночленів}}
+\begin{exlist}
+    \item Знайти числовий коефіцієнт. Для цього потрібно обчислити НСД модулів всіх числових коефіцієнтів одночленів. Якщо всі одночлени є від'ємними, то доцільно поставити перед спільним числовим коефіцієнтом знак мінус.
+    \item Знайти буквену частину. Для цього потрібно обрати змінні, які є в кожному одночлені та взяти їх у найменшому степені.
+    \item Знайти добуток числового коефіцієнта та буквеної частини.
+\end{exlist}
+\end{rulebox}
+
+\begin{example}
+Знайти спільний множник одночленів \(15a^2b^2c\) та \(10ab^3\).
+
+Визначимо числовий коефіцієнт спільного множника. Щоб визначити числовий множник, знайдемо НСД модулів всіх числових коефіцієнтів многочлена, тобто \(\nsd(15; 10)\).
+\[
+\begin{array}{c@{\quad}c}
+  \begin{array}{r|l}
+    15 & 5 \\
+    3 & 3 \\
+    1 &
+  \end{array}
+  &
+  \begin{array}{r|l}
+    10 & 5 \\
+    2 & 2 \\
+    1 &
+  \end{array}
+\end{array}
+\]
+\[\nsd(15; 10) = 5.\]
+
+Отже, числовий коефіцієнт шуканого спільного множника дорівнює 5.
+
+Далі знайдемо буквену частину. Для цього оберемо змінні, які є в кожному члені. В нашому випадку спільними є змінні \(a\) та \(b\). Тепер візьмемо кожну змінну в найменшому степені. Змінна \(a\) в першому члені знаходиться в степені 2, а в другому члені -- в степені 1, тобто беремо її в степені 1. Змінна \(b\) в першому члені знаходиться в степені 2, а в другому -- в степені 3, тобто беремо її в степені 2. Отже, буквена частина буде: \(ab^2\).
+
+І нарешті, знаходимо добуток числового множника та буквеної частини. Маємо відповідь: \(5ab^2\).
+\end{example}
+
+\begin{exercise}
+Знайдіть спільний множник одночленів \(18x^3y^2z\) та \(12x^2y^4\).
+\end{exercise}
+
+Тепер поговоримо про випадок, коли спільний множник членів многочлена є многочленом. В цьому випадку, як правило, жодних додаткових дій робити не потрібно. Вже просто подивившись на многочлен, можна зрозуміти, яким буде його спільний множник.
+
+\begin{example}
+Знайти спільний множник многочлена:
+\[2m(b-c) + 3p(b-c).\]
+
+Абсолютно зрозуміло, що в даному многочлені спільним множником є многочлен \(b-c\), тому що він є множником кожного члена многочлена.
+\end{example}
+
+\begin{exercise}
+Знайдіть спільний множник многочлена:
+\[5a(x+y) - 2b(x+y).\]
+\end{exercise}
+
+Після того як спільний множник членів многочлена знайдено, наступним кроком для розкладання многочлена є знаходження частки кожного члена многочлена на спільний множник та запис їхньої суми у дужках із дотриманням власних знаків.
+
+\begin{example}
+Знайти частку кожного з членів многочлена \(15a^2b^2c + 10ab^3\) на їх спільний множник та знайти їхню суму.
+
+Як вже було зазначено раніше, спільним множником для даного многочлена є одночлен \(5ab^2\). Тепер знайдемо частку кожного члена многочлена на спільний множник:
+\begin{gather*}
+    15a^2b^2c \divc 5ab^2 = (15 \divc 5) \cdot (a^2 \divc a) \cdot (b^2 \divc b^2) \cdot c = 3ac; \\
+    10ab^3 \divc 5ab^2 = (10 \divc 5) \cdot (a \divc a) \cdot (b^3 \divc b^2) = 2b.
+\end{gather*}
+
+Далі знайдемо суму отриманих часток кожного з членів многочлена на їх спільний множник із дотриманням власних знаків та отримаємо відповідь: \(3ac + 2b\).
+\end{example}
+
+\begin{exercise}
+Знайдіть частку кожного з членів многочлена \(18x^3y^2z + 12x^2y^4\) на їхній спільний множник \(6x^2y^2\) та запишіть їхню суму.
+\end{exercise}
+
+Отже, сформулюємо правило розкладання многочлена на множники способом винесення спільного множника за дужки:
+
+\begin{rulebox}
+\begin{exlist}
+    \item Знайти спільний множник членів многочлена.
+    \item Знайти частку кожного із членів многочлена на спільний множник.
+    \item Записати результат у вигляді добутку спільного множника на многочлен, складений з часток кожного з членів многочлена на спільний множник із дотриманням власних знаків.
+\end{exlist}
+\end{rulebox}
+
+Спосіб винесення спільного множника за дужки застосовують до многочленів, які мають спільний множник для всіх членів многочлена.
+
+\begin{example}
+Знайдіть спільний множник одночленів:
+\begin{exlist}
+    \item \(6x\), \(15xy.\)
+    \[
+    \begin{array}{c@{\quad}c}
+      \begin{array}{r|l}
+        6 & 2 \\
+        3 & 3 \\
+        1 &
+      \end{array}
+      &
+      \begin{array}{r|l}
+        15 & 5 \\
+        3 & 3 \\
+        1 &
+      \end{array}
+    \end{array}
+    \]
+    \[\nsd(6; 15) = 3.\]
+    Спільною змінною для кожного члена многочлена є \(x\) в найменшому степені \(1\). Отже, спільний множник: \(3x\).
+
+    \item \(8a^2b\), \(12ab^2c.\)
+    \[\nsd(8; 12) = 2 \cdot 2 = 4.\]
+    Спільними є змінна \(a\) в найменшому степені \(1\) та змінна \(b\) в найменшому степені \(1\). Отже, спільний множник многочлена: \(4ab\).
+
+    \item \(4x^2yz\), \(9xy^2t.\)
+    \[\nsd(4; 9) = 1.\]
+    Спільними є змінна \(x\) в найменшому степені \(1\) та змінна \(y\) в найменшому степені \(1\). Отже, спільний множник: \(1xy = xy\).
+
+    \item \(10a^2bc^3\), \(15ab^2c^2d\), \(25a^3b^2cm.\)
+    \[\nsd(10; 15; 25) = 5.\]
+    Спільними є змінна \(a\) в найменшому степені \(1\); змінна \(b\) в найменшому степені \(1\) та змінна \(c\) в найменшому степені \(1\). Отже, спільний множник: \(5abc\).
+
+    \item \(x^3y^2z\), \(x^2y^3t\), \(x^2y^2m.\)
+    \[\nsd(1; 1; 1) = 1.\]
+    Спільними є змінна \(x\) в найменшому степені \(2\) та змінна \(y\) в найменшому степені \(2\). Отже, спільний множник: \(1x^2y^2 = x^2y^2\).
+
+    \item \(12p^3q\), \(18p^2q^2\), \(24p^2q^3\), \(6p^2q.\)
+    \[\nsd(12; 18; 24; 6) = 2 \cdot 3 = 6.\]
+    Спільними є змінна \(p\) в найменшому степені \(2\) та змінна \(q\) в найменшому степені \(1\). Отже, спільний множник: \(6p^2q\).
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть спільний множник одночленів:
+\begin{exlist}
+    \item \(9a\), \(12ab;\)
+    \item \(10m^2n\), \(15mn^2k;\)
+    \item \(5a^2bc\), \(8ab^2d;\)
+    \item \(14x^2yz^3\), \(21xy^2z^2\), \(35x^3y^2z.\)
+\end{exlist}
+\end{exercise}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(12ax - 4a^2.\)
+
+    Знайдемо спільний множник членів многочлена:
+    \[\nsd(12; 4) = 2 \cdot 2 = 4.\]
+    Спільною є змінна \(a\) в найменшому степені \(1\). Отже, спільний множник: \(4a^1 = 4a\).
+    Знайдемо частку кожного члена многочлена на спільний множник:
+    \begin{gather*}
+        12ax \divc 4a = (12 \divc 4) \cdot (a \divc a) \cdot x = 3 \cdot 1 \cdot x = 3x; \\
+        -4a^2 \divc 4a = (-4 \divc 4) \cdot (a^2 \divc a) = -1 \cdot a^{2-1} = -1a^1 = -a.
+    \end{gather*}
+    Запишемо відповідь:
+    \[12ax - 4a^2 = 4a(3x - a).\]
+
+    \item \(-5b^3 - 20b^2 - 25b^5.\)
+
+    Знайдемо спільний множник членів многочлена:
+    \[\nsd(5; 20; 25) = 5.\]
+    Спільною є змінна \(b\) у найменшому степені \(2\). Оскільки всі члени многочлена від'ємні, то виносимо також мінус. Отже, спільний множник: \(-5b^2\).
+    Знайдемо частку кожного члена многочлена на спільний множник:
+    \begin{gather*}
+        -5b^3 \divc (-5b^2) = (-5 \divc (-5)) \cdot (b^3 \divc b^2) = 1b^1 = b; \\
+        -20b^2 \divc (-5b^2) = (-20 \divc (-5)) \cdot (b^2 \divc b^2) = 4 \cdot 1 = 4; \\
+        -25b^5 \divc (-5b^2) = (-25 \divc (-5)) \cdot (b^5 \divc b^2) = 5b^{5-2} = 5b^3.
+    \end{gather*}
+    Запишемо відповідь:
+    \[-5b^3 - 20b^2 - 25b^5 = -5b^2(b + 4 + 5b^3).\]
+
+    \item \(7m^4 - 21m^2n^2 + 14m^3.\)
+
+    Знайдемо спільний множник членів многочлена:
+    \[\nsd(7; 21; 14) = 7.\]
+    Спільною є змінна \(m\) в найменшому степені \(2\). Отже, спільний множник: \(7m^2\).
+    Знайдемо частку кожного члена многочлена на спільний множник:
+    \begin{gather*}
+        7m^4 \divc 7m^2 = (7 \divc 7) \cdot (m^4 \divc m^2) = 1m^{4-2} = m^2; \\
+        -21m^2n^2 \divc 7m^2 = (-21 \divc 7) \cdot (m^2 \divc m^2) \cdot n^2 = -3 \cdot 1 \cdot n^2 = -3n^2; \\
+        14m^3 \divc 7m^2 = (14 \divc 7) \cdot (m^3 \divc m^2) = 2m^1 = 2m.
+    \end{gather*}
+    Запишемо відповідь:
+    \[7m^4 - 21m^2n^2 + 14m^3 = 7m^2(m^2 - 3n^2 + 2m).\]
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(15by - 5b^2;\)
+    \item \(-4x^3 - 12x^2 - 16x^5;\)
+    \item \(6a^4 - 18a^2b^2 + 12a^3.\)
+\end{exlist}
+\end{exercise}
+
+\begin{example}
+Розкладіть вираз на множники:
+\begin{exlist}
+    \item \(2p(x-y) + q(x-y).\)
+
+    Спільним множником є многочлен \(x-y\). Знайдемо частку кожного члена многочлена на спільний множник:
+    \[\dfrac{2p\cancel{(x-y)}}{\cancel{x-y}} = 2p; \quad \dfrac{q\cancel{(x-y)}}{\cancel{x-y}} = q.\]
+    Запишемо відповідь:
+    \[2p(x-y) + q(x-y) = (x-y)(2p+q).\]
+
+    \item \((a-7) - b(a-7).\)
+
+    Спільним множником є многочлен \(a-7\). Знайдемо частку кожного члена многочлена на спільний множник:
+    \[\dfrac{\cancel{(a-7)}}{\cancel{a-7}} = 1; \quad \dfrac{-b\cancel{(a-7)}}{\cancel{a-7}} = -b.\]
+    Запишемо відповідь:
+    \[(a-7) - b(a-7) = (a-7)(1-b).\]
+
+    \item \(x(b-5) - n(5-b).\)
+
+    Щоб винести спільний множник за дужки, вирази в них мають бути однаковими. Змінимо місцями доданки в другій дужці:
+    \[5 - b = -b + 5.\]
+    Можна побачити, що перша дужка \(+b-5\) та друга дужка \(-b+5\) є протилежними многочленами, тобто вони відрізняються лише знаками. Як нам відомо, вираз, протилежний до протилежного даному, дорівнює даному виразу, тобто:
+    \[-(-a) = a.\]
+    Застосовуючи це правило до нашого прикладу, отримаємо:
+    \[-(-b+5) = b - 5.\]
+    Враховуючи це, перепишемо даний вираз, змінюючи другу дужку на многочлен, протилежний до першої дужки:
+    \[x(b-5) - (-b+5) \cdot n = x(b-5) + (b-5)n.\]
+    Спільним множником в отриманому виразі є многочлен \(b-5\). Знайдемо частку кожного члена многочлена на спільний множник:
+    \[\dfrac{x\cancel{(b-5)}}{\cancel{b-5}} = x; \quad \dfrac{\cancel{(b-5)}n}{\cancel{b-5}} = n.\]
+    Запишемо відповідь:
+    \[x(b-5) - n(5-b) = (b-5)(x+n).\]
+
+    \item \(7x(2b-3) + 5y(3-2b).\)
+
+    Винесемо з другої дужки мінус:
+    \[7x(2b-3) - 5y(2b-3).\]
+    Спільним множником є многочлен \(2b-3\). Знайдемо частку кожного члена многочлена на спільний множник:
+    \[\dfrac{7x\cancel{(2b-3)}}{\cancel{2b-3}} = 7x; \quad \dfrac{-5y\cancel{(2b-3)}}{\cancel{2b-3}} = -5y.\]
+    Запишемо відповідь:
+    \[7x(2b-3) + 5y(3-2b) = (2b-3)(7x-5y).\]
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть вираз на множники:
+\begin{exlist}
+    \item \(3a(m-n) + b(m-n);\)
+    \item \((x-4) - y(x-4);\)
+    \item \(a(c-3) - m(3-c);\)
+    \item \(4p(3x-2) + 9q(2-3x).\)
+\end{exlist}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Знайдіть спільний множник одночленів \(24a^3b^2c\) та \(16a^2b^5\).
+    \item Знайдіть спільний множник многочлена \(7x(m-n) + 4y(m-n)\).
+    \item Знайдіть частку кожного з членів многочлена \(24a^3b^2c + 16a^2b^5\) на їхній спільний множник та запишіть їхню суму.
+    \item Знайдіть спільний множник одночленів:
+    \begin{exlist}
+        \item \(8x\), \(20xy;\)
+        \item \(12a^2b\), \(18ab^2c;\)
+        \item \(7m^2np\), \(11mn^2k;\)
+        \item \(15a^2bc^3\), \(25ab^2c^2\), \(35a^3b^2c.\)
+    \end{exlist}
+    \item Розкладіть многочлен на множники:
+    \begin{exlist}
+        \item \(14mx - 7m^2;\)
+        \item \(-6a^4 - 18a^3 - 24a^2;\)
+        \item \(9x^3y^2 - 15x^2y^3 + 6x^2y^2.\)
+    \end{exlist}
+    \item Розкладіть вираз на множники:
+    \begin{exlist}
+        \item \(5k(a+b) - t(a+b);\)
+        \item \((p-2) - q(p-2);\)
+        \item \(m(x-6) - p(6-x);\)
+        \item \(8a(5b-1) + 3c(1-5b).\)
+    \end{exlist}
+\end{hwlist}
+\end{homework}
+
+\section{Розкладання многочленів на множники методом групування}
+
+Наступним методом розкладання многочленів на множники, який ми розглянемо, буде розкладання методом групування. Цей метод застосовують до многочленів, які не мають спільного множника для всіх членів многочлена. Розглянемо правило розкладання многочленів на множники методом групування:
+
+\begin{rulebox}
+\textbf{\textit{Правило розкладання многочленів на множники методом групування}}
+\begin{exlist}
+    \item Згрупувати члени многочлена так, щоб члени кожної групи мали спільний множник.
+    \item У кожній групі винести за дужки спільний множник.
+    \item Спільний для всіх груп множник, що утворився, винести за дужки.
+\end{exlist}
+\end{rulebox}
+
+Нехай потрібно розкласти многочлен \(ab-5a+2b-10\) на множники. У всіх членів многочлена немає спільного множника, отже доцільно застосувати метод групування. Згрупуємо члени так, щоб доданки кожної групи мали спільний множник:
+\[ab - 5a + 2b - 10 = (ab - 5a) + (2b - 10).\]
+
+З кожної групи винесемо спільний множник за дужки:
+\[(ab - 5a) + (2b - 10) = a(b-5) + 2(b-5).\]
+
+Для обох груп утворився новий спільний множник \(b-5\). Винесемо його за дужки:
+\[a\sglunderline{(b-5)} + 2\sglunderline{(b-5)} = (b-5)(a+2).\]
+
+Отже, \(ab-5a+2b-10 = (b-5)(a+2)\).
+
+Згрупувати доданки можна було й у інший спосіб, а саме:
+\begin{gather*}
+    ab - 5a + 2b - 10 = (ab + 2b) + (-5a - 10) = \\
+    = b\sglunderline{(a+2)} + (-5) \cdot \sglunderline{(a+2)} = (a+2)(b-5).
+\end{gather*}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(a(b+c) + 3b + 3c = a\sglunderline{(b+c)} + 3\sglunderline{(b+c)} = (b+c)(a+3).\)
+    \item \(p(x-y) + 7x - 7y = p\sglunderline{(x-y)} + 7\sglunderline{(x-y)} = (x-y)(p+7).\)
+    \item \(m(t-5) + t - 5 = m\sglunderline{(t-5)} + \sglunderline{(t-5)} = (t-5)(m+1).\)
+    \item \(b(m-c) + c - m = b\sglunderline{(m-c)} - \sglunderline{(m-c)} = (m-c)(b-1).\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{tasks}(2)
+    \task \(x(a+b) + 4a + 4b;\)
+    \task \(k(m-n) + 5m - 5n;\)
+    \task \(a(p-3) + p - 3;\)
+    \task \(c(x-y) + y - x.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(ax+ay+6x+6y = (ax+ay) + (6x+6y) = a(x+y) + 6(x+y) = (x+y)(a+6).\)
+    \item \(5m-5n+pm-pn = (5m-5n) + (pm-pn) = 5(m-n) + p(m-n) = (m-n)(5+p).\)
+    \item \(9p+mn+9n+mp = (9p+9n) + (mn+mp) = 9(p+n) + m(n+p) = (p+n)(9+m).\)
+    \item \(ab+ac-b-c = (ab-b) + (ac-c) = b(a-1) + c(a-1) = (a-1)(b+c).\)
+    \item \(1-by-y+b = (-by-y) + 1 + b = -y(b+1) + (1+b) = (b+1)(1-y).\)
+    \item \(ma+2a-2m-4 = (ma-2m) + (2a-4) = m(a-2) + 2(a-2) = (a-2)(m+2).\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{tasks}(2)
+    \task \(bx + by + 5x + 5y;\)
+    \task \(4a - 4b + ca - cb;\)
+    \task \(7x + ab + 7b + ax;\)
+    \task \(xy + xz - y - z;\)
+    \task \(1 - ax - x + a;\)
+    \task \(pb + 3b - 3p - 9.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(a^3+a^2+a+1 = (a^3+a^2) + (a+1) = a^2(a+1) + (a+1) = (a+1)(a^2+1).\)
+    \item \(b^5-b^3-b^2+1 = (b^5-b^3) - (b^2-1) = b^3(b^2-1) - (b^2-1) = (b^2-1)(b^3-1).\)
+    \item \(c^4+3c^3-c-3 = (c^4+3c^3) - (c+3) = c^3(c+3) - (c+3) = (c+3)(c^3-1).\)
+    \item \(a^6-5a^4-3a^2+15 = (a^6-5a^4) - (3a^2-15) = a^4(a^2-5) - 3(a^2-5) = (a^2-5)(a^4-3).\)
+    \item \(m^2-mn-8m+8n = (m^2-mn) - (8m-8n) = m(m-n) - 8(m-n) = (m-n)(m-8).\)
+    \item \(ab-9b+b^2-9a = (ab+b^2) - (9a+9b) = b(a+b) - 9(a+b) = (a+b)(b-9).\)
+    \item \(7t-ta+7a-t^2 = (7t-t^2) + (7a-ta) = t(7-t) + a(7-t) = (7-t)(t+a).\)
+    \item \(xy-ty-y^2+xt = (xy+xt) - (ty+y^2) = x(y+t) - y(t+y) = (y+t)(x-y).\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{tasks}(2)
+    \task \(x^3 + x^2 + x + 1;\)
+    \task \(m^4 + 4m^3 - m - 4;\)
+    \task \(p^6 - 3p^4 - 2p^2 + 6;\)
+    \task \(a^2 - ab - 6a + 6b;\)
+    \task \(5c - cd + 5d - c^2;\)
+    \task \(ab - cb - b^2 + ac.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(x^2+bx-b^2y-bxy = (x^2+bx) - (b^2y+bxy) = x(x+b) - by(b+x) = (x+b)(x-by).\)
+    \item \(a^2b+c^2-abc-ac = (a^2b-abc) - (ac-c^2) = ab(a-c) - c(a-c) = (a-c)(ab-c).\)
+    \item \(7a^3m+14a^2-6bm-3am^2b = (7a^3m+14a^2) - (3am^2b+6bm) = 7a^2(am+2) - 3bm(am+2) = (am+2)(7a^2-3bm).\)
+    \item \(21x+8tm^3-24m^2-7xtm = (21x-7xtm) - (24m^2-8tm^3) = 7x(3-tm) - 8m^2(3-tm) = (3-tm)(7x-8m^2).\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(a^2 + ma - m^2b - mab;\)
+    \item \(x^2y + z^2 - xyz - xz;\)
+    \item \(5p^3k + 15p^2 - 6qk - 2pk^2q;\)
+    \item \(18a + 6bc^3 - 12c^2 - 9abc.\)
+\end{exlist}
+\end{exercise}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(45x^3y^4 - 9x^5y^3 - 15x^2y^2 + 3x^4y.\)
+    \begin{flalign*}
+        &45x^3y^4 - 9x^5y^3 - 15x^2y^2 + 3x^4y = &\\
+        &= 3x^2y(15xy^3 - 3x^3y^2 - 5y + x^2) = &\\
+        &= 3x^2y((15xy^3 - 3x^3y^2) - (5y - x^2)) = &\\
+        &= 3x^2y(3xy^2(5y - x^2) - (5y - x^2)) = 3x^2y(5y - x^2)(3xy^2 - 1). &
+    \end{flalign*}
+
+    \item \(2,1mn^2 - 2,8mp^2 - 2,7n^3 + 3,6np^2.\)
+    \begin{flalign*}
+        &2,1mn^2 - 2,8mp^2 - 2,7n^3 + 3,6np^2 = &\\
+        &= (2,1mn^2 - 2,8mp^2) - (2,7n^3 - 3,6np^2) = &\\
+        &= 0,7m(3n^2 - 4p^2) - 0,9n(3n^2 - 4p^2) = &\\
+        &= (3n^2 - 4p^2)(0,7m - 0,9n). &
+    \end{flalign*}
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(24a^3b^4 - 6a^5b^3 - 8a^2b^2 + 2a^4b;\)
+    \item \(1,5xy^2 - 2,5xz^2 - 1,8y^3 + 3yz^2.\)
+\end{exlist}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Розкладіть многочлен на множники:
+    \begin{tasks}(2)
+        \task \(y(m+n) + 6m + 6n;\)
+        \task \(c(a-b) + 9a - 9b;\)
+        \task \(p(x-4) + x - 4;\)
+        \task \(d(a-b) + b - a.\)
+    \end{tasks}
+    \item Розкладіть многочлен на множники:
+    \begin{tasks}(2)
+        \task \(mx + my + 8x + 8y;\)
+        \task \(3a - 3b + pa - pb;\)
+        \task \(5m + xy + 5y + mx;\)
+        \task \(ab + ad - b - d;\)
+        \task \(1 - cy - y + c;\)
+        \task \(ka + 4a - 4k - 16.\)
+    \end{tasks}
+    \item Розкладіть многочлен на множники:
+    \begin{tasks}(2)
+        \task \(y^3 + y^2 + y + 1;\)
+        \task \(b^4 + 2b^3 - b - 2;\)
+        \task \(a^6 - 4a^4 - 5a^2 + 20;\)
+        \task \(c^2 - cd - 5c + 5d;\)
+        \task \(8x - xy + 8y - x^2;\)
+        \task \(mn - kn - n^2 + mk.\)
+    \end{tasks}
+    \item Розкладіть многочлен на множники:
+    \begin{exlist}
+        \item \(b^2 + pb - p^2c - pbc;\)
+        \item \(m^2n + k^2 - mnk - mk;\)
+        \item \(6a^3b + 12a^2 - 10cb - 5ab^2c;\)
+        \item \(14x + 10yz^3 - 20z^2 - 7xyz.\)
+    \end{exlist}
+    \item Розкладіть многочлен на множники:
+    \begin{exlist}
+        \item \(36m^3n^4 - 12m^5n^3 - 9m^2n^2 + 3m^4n;\)
+        \item \(1,2ab^2 - 1,6ac^2 - 1,5b^3 + 2bc^2.\)
+    \end{exlist}
+\end{hwlist}
+\end{homework}
+
+\section{Розкладання многочленів на множники за допомогою формул квадрата суми та квадрата різниці}
+
+Пригадаємо, як подати вираз у вигляді степеня, зокрема з другим степенем.
+
+\begin{notebox}
+\noindent\textbf{ПРИГАДАЙТЕ.} Подайте вираз у вигляді степеня:
+
+Щоб подати вираз у вигляді степеня, використовується властивість степеня:
+\[(ab)^n = a^nb^n.\]
+\begin{tasks}(2)
+    \task \(9p^2 = 3^2 p^2 = (3p)^2;\)
+    \task \(0,04c^2 = 0,2^2 c^2 = (0,2c)^2.\)
+\end{tasks}
+\end{notebox}
+
+Формули квадрата суми та квадрата різниці можна використовувати також для розкладання на множники виразів вигляду \(a^2+2ab+b^2\) та \(a^2-2ab+b^2\). Для цього перепишемо ці формули, помінявши місцями їхню ліву і праву частини:
+\begin{formulabox}
+\(\displaystyle a^2 + 2ab + b^2 = (a+b)^2; \qquad a^2 - 2ab + b^2 = (a-b)^2.\)
+\end{formulabox}
+
+Такий вигляд формул зручно використовувати для перетворення тричлена у квадрат двочлена.
+
+Тричлени вигляду \(a^2+2ab+b^2\) та \(a^2-2ab+b^2\) називають \textbf{\textit{повним квадратом}}. Саме його можна подати у вигляді квадрата двочлена. Перетворення тричлена, що є повним квадратом, у квадрат двочлена називають \textbf{\textit{згортанням у повний квадрат}}.
+
+Розглянемо, як розкласти многочлен на множники за допомогою формул квадрата суми та квадрата різниці:
+
+\begin{rulebox}
+\textbf{\textit{Розкладання многочлена на множники за допомогою формул квадрата суми та квадрата різниці}}
+\begin{exlist}
+    \item Визначити, які вирази \(a\) та \(b\) було піднесено до квадрата.
+    \item Перевірити, чи є у многочлені подвоєний добуток цих виразів \(2 \cdot a \cdot b\).
+    \item Записати відповідь за допомогою формул квадрата суми та квадрата різниці з урахуванням знаків.
+\end{exlist}
+\end{rulebox}
+
+Нехай потрібно розкласти многочлен \(9x^2+30x+25\) на множники.
+
+Перший та третій доданки можна подати як квадрати виразів:
+\[9x^2 = \underbrace{(3x)^2}_{a^2}, \qquad 25 = \underbrace{5^2}_{b^2}.\]
+
+Отже, перший вираз -- \(3x\), а другий -- \(5\). Перевіримо, чи буде подвоєний добуток цих виразів давати другий доданок:
+\[2 \cdot \underbrace{3x}_{a} \cdot \underbrace{5}_{b} = 30x.\]
+
+Отримаємо, що подвоєний добуток виразів дає другий доданок. Перепишемо вираз, замінюючи перший та третій доданок їх квадратами, а другий доданок -- подвоєним добутком першого виразу на другий:
+\[9x^2 + 30x + 25 = \underbrace{(3x)^2}_{a^2} + \underbrace{2 \cdot 3x \cdot 5}_{2 \cdot a \cdot b} + \underbrace{5^2}_{b^2}.\]
+
+Тепер запишемо відповідь за допомогою формули квадрата суми:
+\[9x^2 + 30x + 25 = (3x+5)^2.\]
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(m^2 - 2mn + n^2 = (m-n)^2.\)
+    \item \(p^2 + 2pq + q^2 = (p+q)^2.\)
+    \item \(m^2 + 2 \cdot m \cdot 5 + 5^2 = (m+5)^2.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(x^2 - 2xy + y^2;\)
+    \item \(a^2 + 2ab + b^2;\)
+    \item \(c^2 + 2 \cdot c \cdot 7 + 7^2.\)
+\end{exlist}
+\end{exercise}
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(a^2 - 6a + 9 = a^2 - 2 \cdot a \cdot 3 + 3^2 = (a-3)^2.\)
+    \item \(64 + 16b + b^2 = 8^2 + 2 \cdot 8 \cdot b + b^2 = (8+b)^2.\)
+    \item \(0,01m^2 + 0,2m + 1 = (0,1m)^2 + 2 \cdot 0,1m \cdot 1 + 1^2 = (0,1m+1)^2.\)
+    \item \(\dfrac{1}{25} - \dfrac{2}{5}p + p^2 = \left(\dfrac{1}{5}\right)^2 - 2 \cdot \dfrac{1}{5} \cdot p + p^2 = \left(\dfrac{1}{5}-p\right)^2.\)
+    \item \(4m^2 - 12m + 9 = (2m)^2 - 2 \cdot 2m \cdot 3 + 3^2 = (2m-3)^2.\)
+    \item \(9c^2 + 24cd + 16d^2 = (3c)^2 + 2 \cdot 3c \cdot 4d + (4d)^2 = (3c+4d)^2.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{tasks}(2)
+    \task \(x^2 - 8x + 16;\)
+    \task \(49 + 14a + a^2;\)
+    \task \(0,04p^2 + 0,4p + 1;\)
+    \task \(\dfrac{1}{16} - \dfrac{1}{2}m + m^2;\)
+    \task \(9b^2 - 30b + 25;\)
+    \task \(16x^2 + 40xy + 25y^2.\)
+\end{tasks}
+\end{exercise}
+
+Може виникнути така ситуація, що потрібно буде розкласти тричлен, що є протилежним до квадрата двочлена. Наприклад, потрібно розкласти тричлен \(-16a^2+8ab-b^2\) на множники. Можна помітити, що даний многочлен є протилежним до многочлена \(16a^2-8ab+b^2\), тобто:
+\[-16a^2 + 8ab - b^2 = -(16a^2 - 8ab + b^2).\]
+
+Многочлен \(16a^2-8ab+b^2\) можна подати у вигляді квадрата двочлена:
+\[16a^2 - 8ab + b^2 = (4a)^2 - 2 \cdot 4a \cdot b + b^2 = (4a-b)^2.\]
+
+Отже,
+\[-16a^2 + 8ab - b^2 = -(4a-b)^2.\]
+
+\begin{example}
+Подайте тричлен у вигляді квадрата двочлена або виразу, протилежного до нього:
+\begin{flalign*}
+    \text{1) } &-1 + 4x - 4x^2 = -(1 - 4x + 4x^2) = &\\
+    &= -(1^2 - 2 \cdot 1 \cdot 2x + (2x)^2) = -(1-2x)^2. &\\[4pt]
+    \text{2) } &-40a + 25a^2 + 16 = 25a^2 - 40a + 16 = &\\
+    &= (5a)^2 - 2 \cdot 5a \cdot 4 + 4^2 = (5a-4)^2. &\\[4pt]
+    \text{3) } &24xy - 9x^2 - 16y^2 = -(9x^2 - 24xy + 16y^2) = &\\
+    &= -((3x)^2 - 2 \cdot 3x \cdot 4y + (4y)^2) = -(3x-4y)^2. &\\[4pt]
+    \text{4) } &-140x^3y + 100x^6 + 49y^2 = 100x^6 - 140x^3y + 49y^2 = &\\
+    &= (10x^3)^2 - 2 \cdot 10x^3 \cdot 7y + (7y)^2 = (10x^3-7y)^2. &\\[4pt]
+    \text{5) } &4pq - 25p^2 - 0,16q^2 = -(25p^2 - 4pq + 0,16q^2) = &\\
+    &= -((5p)^2 - 2 \cdot 5p \cdot 0,4q + (0,4q)^2) = -(5p-0,4q)^2. &\\[4pt]
+    \text{6) } &-0,64m^6 - 1,6m^3n^2 - n^4 = -(0,64m^6 + 1,6m^3n^2 + n^4) = &\\
+    &= -((0,8m^3)^2 + 2 \cdot 0,8m^3 \cdot n^2 + (n^2)^2) = -(0,8m^3+n^2)^2. &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Подайте тричлен у вигляді квадрата двочлена або виразу, протилежного до нього:
+\begin{tasks}(2)
+    \task \(-1 + 6a - 9a^2;\)
+    \task \(-24m + 16m^2 + 9;\)
+    \task \(20ab - 4a^2 - 25b^2;\)
+    \task \(-0,36x^6 - 1,2x^3y^2 - y^4.\)
+\end{tasks}
+\end{exercise}
+
+Формули квадрата суми та квадрата різниці можна також використовувати для обчислення числових виразів.
+
+Наприклад, нехай потрібно обчислити значення виразу \(36^2 + 2 \cdot 36 \cdot 14 + 14^2\). Подамо даний числовий вираз у вигляді квадрата двочлена за допомогою формули квадрата суми:
+\[36^2 + 2 \cdot 36 \cdot 14 + 14^2 = (36+14)^2.\]
+
+Далі виконаймо додавання усередині дужок, а потім піднесемо отриманий результат до степеня:
+\[(36+14)^2 = 50^2 = 2500.\]
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Розкладіть многочлен на множники:
+    \begin{exlist}
+        \item \(c^2 - 2cd + d^2;\)
+        \item \(k^2 + 2kt + t^2;\)
+        \item \(a^2 + 2 \cdot a \cdot 9 + 9^2.\)
+    \end{exlist}
+    \item Розкладіть многочлен на множники:
+    \begin{tasks}(2)
+        \task \(y^2 - 10y + 25;\)
+        \task \(36 + 12m + m^2;\)
+        \task \(0,09a^2 + 0,6a + 1;\)
+        \task \(\dfrac{1}{9} - \dfrac{2}{3}x + x^2;\)
+        \task \(25p^2 - 20p + 4;\)
+        \task \(4m^2 + 28mn + 49n^2.\)
+    \end{tasks}
+    \item Подайте тричлен у вигляді квадрата двочлена або виразу, протилежного до нього:
+    \begin{tasks}(2)
+        \task \(-1 + 8x - 16x^2;\)
+        \task \(-30a + 9a^2 + 25;\)
+        \task \(12mn - 4m^2 - 9n^2;\)
+        \task \(-0,49a^6 - 1,4a^3b^2 - b^4.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Розкладання різниці квадратів двох виразів на множники}
+
+У тотожності \((a-b)(a+b) = a^2-b^2\) поміняємо місцями ліву та праву частину:
+
+\begin{formulabox}
+\(\displaystyle a^2 - b^2 = (a-b)(a+b).\)
+\end{formulabox}
+
+Отриману тотожність називають \textbf{\textit{формулою різниці квадратів}} двох виразів. Необхідно також знати її словесне формулювання:
+
+\begin{rulebox}
+Різниця квадратів двох виразів дорівнює добутку різниці цих виразів на їх суму.
+\end{rulebox}
+
+Оскільки права частина тотожності є добутком двох многочленів, то формулу можна застосовувати для розкладання різниці квадратів на множники. Щоб розкласти різницю квадратів на множники, потрібно дотримуватися такої послідовності дій:
+
+\begin{rulebox}
+\textbf{\textit{Правило розкладання різниці квадратів двох виразів на множники}}
+\begin{exlist}
+    \item Подати перший вираз \(a\) та другий вираз \(b\) у вигляді другого степеня.
+    \item Підставити перший та другий вирази замість \(a\) та \(b\) відповідно у формулу різниці квадратів.
+\end{exlist}
+\end{rulebox}
+
+Наприклад, потрібно розкласти різницю квадратів \(36m^2 - 0,01n^2\) на множники. Подамо зменшуване та від'ємник у вигляді другого степеня:
+\[36m^2 = (6m)^2, \qquad 0,01n^2 = (0,1n)^2.\]
+
+Перепишемо початковий вираз, враховуючи попередні перетворення:
+\[36m^2 - 0,01n^2 = (6m)^2 - (0,1n)^2.\]
+
+Тепер розкладемо отриманий вираз на множники за допомогою формули різниці квадратів:
+\[(6m)^2 - (0,1n)^2 = (6m-0,1n)(6m+0,1n).\]
+
+Отже,
+\[36m^2 - 0,01n^2 = (6m-0,1n)(6m+0,1n).\]
+
+\begin{example}
+Подайте многочлен у вигляді добутку різниці та суми:
+\begin{exlist}
+    \item \(a^2 - 25 = a^2 - 5^2 = (a-5)(a+5).\)
+    \item \(16 - p^2 = 4^2 - p^2 = (4-p)(4+p).\)
+    \item \(d^2 - 1,44 = d^2 - 1,2^2 = (d-1,2)(d+1,2).\)
+    \item \(0,09 - m^2 = 0,3^2 - m^2 = (0,3-m)(0,3+m).\)
+    \item \(b^2 - \dfrac{4}{9} = b^2 - \left(\dfrac{2}{3}\right)^2 = \left(b-\dfrac{2}{3}\right)\left(b+\dfrac{2}{3}\right).\)
+    \item \(\dfrac{25}{36} - c^2 = \left(\dfrac{5}{6}\right)^2 - c^2 = \left(\dfrac{5}{6}-c\right)\left(\dfrac{5}{6}+c\right).\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Подайте многочлен у вигляді добутку різниці та суми:
+\begin{tasks}(2)
+    \task \(x^2 - 36;\)
+    \task \(49 - y^2;\)
+    \task \(c^2 - 1,21;\)
+    \task \(0,16 - k^2;\)
+    \task \(m^2 - \dfrac{9}{16};\)
+    \task \(\dfrac{16}{25} - p^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Розкладіть на множники:
+\begin{flalign*}
+    \text{1) } &36a^2 - b^2 = (6a)^2 - b^2 = (6a-b)(6a+b). &\\
+    \text{2) } &-a^2 + b^2 = b^2 - a^2 = (b-a)(b+a). &\\
+    \text{3) } &49x^2 - 64 = (7x)^2 - 8^2 = (7x-8)(7x+8). &\\
+    \text{4) } &9m^2 - 16n^2 = (3m)^2 - (4n)^2 = (3m-4n)(3m+4n). &\\
+    \text{5) } &-100m^2 + 121k^2 = 121k^2 - 100m^2 = (11k)^2 - (10m)^2 = &\\
+    &= (11k-10m)(11k+10m). &\\
+    \text{6) } &0,25 - a^2b^2 = 0,5^2 - (ab)^2 = (0,5-ab)(0,5+ab). &\\
+    \text{7) } &16m^2a^2 - 0,01 = (4ma)^2 - 0,1^2 = (4ma-0,1)(4ma+0,1). &\\
+    \text{8) } &p^2 - c^2d^2 = p^2 - (cd)^2 = (p-cd)(p+cd). &\\
+    \text{9) } &81p^2m^2 - n^2 = (9pm)^2 - n^2 = (9pm-n)(9pm+n). &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Розкладіть на множники:
+\begin{tasks}(2)
+    \task \(25x^2 - y^2;\)
+    \task \(-m^2 + n^2;\)
+    \task \(64a^2 - 81;\)
+    \task \(4p^2 - 9q^2;\)
+    \task \(-36a^2 + 49b^2;\)
+    \task \(0,64 - x^2y^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Розкладіть на множники:
+\begin{flalign*}
+    \text{1) } &c^4 - m^6 = (c^2)^2 - (m^3)^2 = (c^2-m^3)(c^2+m^3). &\\
+    \text{2) } &p^8 - a^{10} = (p^4)^2 - (a^5)^2 = (p^4-a^5)(p^4+a^5). &\\
+    \text{3) } &a^6 - 9m^4 = (a^3)^2 - (3m^2)^2 = (a^3-3m^2)(a^3+3m^2). &\\
+    \text{4) } &100a^6 - 25x^8 = (10a^3)^2 - (5x^4)^2 = &\\
+    &= (10a^3-5x^4)(10a^3+5x^4) = 25(2a^3-x^4)(2a^3+x^4). &\\
+    \text{5) } &0,49 - m^4p^{12} = 0,7^2 - (m^2p^6)^2 = (0,7-m^2p^6)(0,7+m^2p^6). &\\
+    \text{6) } &36x^2c^{14} - 0,16d^4 = (6xc^7)^2 - (0,4d^2)^2 = &\\
+    &= (6xc^7-0,4d^2)(6xc^7+0,4d^2). &\\
+    \text{7) } &\dfrac{25}{49}a^8 - \dfrac{36}{49}b^6c^2 = \left(\dfrac{5}{7}a^4\right)^2 - \left(\dfrac{6}{7}b^3c\right)^2 = &\\
+    &= \left(\dfrac{5}{7}a^4 - \dfrac{6}{7}b^3c\right)\left(\dfrac{5}{7}a^4 + \dfrac{6}{7}b^3c\right). &\\
+    \text{8) } &-0,01m^2 + 0,81x^6y^8 = 0,81x^6y^8 - 0,01m^2 = &\\
+    &= (0,9x^3y^4)^2 - (0,1m)^2 = (0,9x^3y^4-0,1m)(0,9x^3y^4+0,1m). &\\
+    \text{9) } &1\dfrac{7}{9}t^{20}a^{24} - 1\dfrac{11}{25}p^{16}q^{18} = \dfrac{16}{9}t^{20}a^{24} - \dfrac{36}{25}p^{16}q^{18} = &\\
+    &= \left(\dfrac{4}{3}t^{10}a^{12}\right)^2 - \left(\dfrac{6}{5}p^8q^9\right)^2 = &\\
+    &= \left(\dfrac{4}{3}t^{10}a^{12} - \dfrac{6}{5}p^8q^9\right)\left(\dfrac{4}{3}t^{10}a^{12} + \dfrac{6}{5}p^8q^9\right). &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Розкладіть на множники:
+\begin{tasks}(2)
+    \task \(a^4 - b^8;\)
+    \task \(x^6 - 16y^4;\)
+    \task \(0,36 - a^6b^{10};\)
+    \task \(\dfrac{9}{25}m^6 - \dfrac{16}{49}n^4.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Розкладіть на множники:
+\begin{flalign*}
+    \text{1) } &(p+2)^2 - 9 = (p+2)^2 - 3^2 = (p+2-3)(p+2+3) = &\\
+    &= (p-1)(p+5). &\\
+    \text{2) } &16 - (m-3)^2 = 4^2 - (m-3)^2 = (4-(m-3))(4+(m-3)) = &\\
+    &= (4-m+3)(4+m-3) = (7-m)(1+m). &\\
+    \text{3) } &(3x-2)^2 - 36 = (3x-2)^2 - 6^2 = (3x-2-6)(3x-2+6) = &\\
+    &= (3x-8)(3x+4). &\\
+    \text{4) } &x^2 - (2x-1)^2 = (x-(2x-1))(x+(2x-1)) = &\\
+    &= (x-2x+1)(x+2x-1) = (1-x)(3x-1). &\\
+    \text{5) } &(5a-3b)^2 - 9b^2 = (5a-3b)^2 - (3b)^2 = &\\
+    &= (5a-3b-3b)(5a-3b+3b) = (5a-6b) \cdot 5a = 5a(5a-6b). &\\
+    \text{6) } &(3x+4y)^2 - 100y^2 = (3x+4y)^2 - (10y)^2 = &\\
+    &= (3x+4y-10y)(3x+4y+10y) = &\\
+    &= (3x-6y)(3x+14y) = 3(x-2y)(3x+14y). &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Розкладіть на множники:
+\begin{tasks}(2)
+    \task \((a+4)^2 - 25;\)
+    \task \(9 - (x-2)^2;\)
+    \task \((2m-3)^2 - 16;\)
+    \task \(a^2 - (3a-2)^2.\)
+\end{tasks}
+\end{exercise}
+
+Формулу різниці квадратів можна використовувати для обчислення значень числових виразів.
+
+Наприклад, потрібно обчислити значення виразу \(105^2 - 95^2\). Неважко побачити, що даний вираз є різницею квадратів. Отже, скористаємося формулою різниці квадратів:
+\[105^2 - 95^2 = (105+95)(105-95).\]
+
+Обчислимо значення виразів у дужках, а потім перемножимо отримані результати:
+\[(105+95)(105-95) = 200 \cdot 10 = 2000.\]
+
+\begin{example}
+Обчисліть значення виразів:
+\begin{exlist}
+    \item \(67^2 - 57^2 = (67-57)(67+57) = 10 \cdot 124 = 1240.\)
+    \item \(21,5^2 - 21,4^2 = (21,5-21,4)(21,5+21,4) = 0,1 \cdot 42,9 = 4,29.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Обчисліть значення виразів:
+\begin{tasks}(2)
+    \task \(74^2 - 64^2;\)
+    \task \(15,6^2 - 15,5^2.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Подайте многочлен у вигляді добутку різниці та суми:
+    \begin{tasks}(2)
+        \task \(y^2 - 64;\)
+        \task \(81 - a^2;\)
+        \task \(m^2 - 1,69;\)
+        \task \(0,04 - p^2;\)
+        \task \(x^2 - \dfrac{1}{25};\)
+        \task \(\dfrac{9}{49} - b^2.\)
+    \end{tasks}
+    \item Розкладіть на множники:
+    \begin{tasks}(2)
+        \task \(16a^2 - b^2;\)
+        \task \(-x^2 + y^2;\)
+        \task \(25m^2 - 36;\)
+        \task \(9c^2 - 49d^2;\)
+        \task \(-81p^2 + 100q^2;\)
+        \task \(0,81 - a^2b^2.\)
+    \end{tasks}
+    \item Розкладіть на множники:
+    \begin{tasks}(2)
+        \task \(m^4 - n^6;\)
+        \task \(y^8 - 25x^4;\)
+        \task \(0,16 - p^4q^8;\)
+        \task \(\dfrac{4}{9}a^6 - \dfrac{25}{36}b^4.\)
+    \end{tasks}
+    \item Розкладіть на множники:
+    \begin{tasks}(2)
+        \task \((x+3)^2 - 16;\)
+        \task \(25 - (a-4)^2;\)
+        \task \((4p-1)^2 - 49;\)
+        \task \(m^2 - (2m-5)^2.\)
+    \end{tasks}
+    \item Обчисліть значення виразів:
+    \begin{tasks}(2)
+        \task \(83^2 - 73^2;\)
+        \task \(18,4^2 - 18,3^2.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\section{Розкладання многочленів на множники із застосуванням декількох способів}
+
+На минулих уроках ви вже ознайомилися з основними способами розкладання многочленів на множники: винесенням спільного множника за дужки, групуванням та використанням ФСМ. Проте часто доводиться поєднувати кілька прийомів одночасно. Універсального алгоритму для будь-якого многочлена \textbf{не існує}, але ми розберемо типові підходи, які допомагають у більшості задач.
+
+Однією з найрозповсюдженіших стратегій при розкладанні многочленів на множники є винесення спільного множника за дужки із подальшим застосуванням ФСМ або методу групування.
+
+\begin{example}
+Розкладіть многочлен на множники:
+\begin{exlist}
+    \item \(ax^2 - ay^2 = a(x^2-y^2) = a(x-y)(x+y).\)
+    \item \(ma^2 - 4mb^2 = m(a^2-4b^2) = m(a-2b)(a+2b).\)
+    \item \(28 - 7m^2 = 7(4-m^2) = 7(2-m)(2+m).\)
+    \item \(p^5 - p^3 = p^3(p^2-1) = p^3(p-1)(p+1).\)
+    \item \(15d - 15d^3 = 15d(1-d^2) = 15d(1-d)(1+d).\)
+    \item \(500a^5 - 45a^3 = 5a^3(100a^2-9) = 5a^3(10a-3)(10a+3).\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Розкладіть многочлен на множники:
+\begin{tasks}(2)
+    \task \(bm^2 - bn^2;\)
+    \task \(cx^2 - 9cy^2;\)
+    \task \(45 - 5a^2;\)
+    \task \(x^6 - x^4;\)
+    \task \(12p - 12p^3;\)
+    \task \(32m^5 - 50m^3.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Подайте многочлен у вигляді добутку:
+\begin{exlist}
+    \item \(-4a^2 + 8ab - 4b^2 = -4(a^2-2ab+b^2) = -4(a-b)^2.\)
+    \item \(-25by^2 - 10by - b = -b(25y^2+10y+1) = -b(5y+1)^2.\)
+    \item \(a^5 + 6a^4m + 9a^3m^2 = a^3(a^2+6am+9m^2) = a^3(a+3m)^2.\)
+    \item \(6by^2 + 36by^3 + 54by^4 = 6by^2(1+6y+9y^2) = 6by^2(1+3y)^2.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Подайте многочлен у вигляді добутку:
+\begin{tasks}(2)
+    \task \(-3x^2 + 6xy - 3y^2;\)
+    \task \(-16am^2 - 8am - a;\)
+    \task \(x^5 + 8x^4y + 16x^3y^2;\)
+    \task \(5ab^2 + 20ab^3 + 20ab^4.\)
+\end{tasks}
+\end{exercise}
+
+\begin{example}
+Подайте вираз у вигляді добутку:
+\begin{flalign*}
+    \text{1) } &90 + 3ab - 45a - 6b = 3(\sglunderline{30} + \dblunderline{ab} - \sglunderline{15a} - \dblunderline{2b}) = &\\
+    &= 3(15(2-a) + b(a-2)) = 3(15(2-a) - b(2-a)) = &\\
+    &= 3(15-b)(2-a). &\\[4pt]
+    \text{2) } &-3mn - 9m - 18n - 54 = -3(\sglunderline{mn} + \sglunderline{3m} + \dblunderline{6n} + \dblunderline{18}) = &\\
+    &= -3(m(n+3) + 6(n+3)) = -3(m+6)(n+3). &\\[4pt]
+    \text{3) } &a^4x + a^4 + a^3x + a^3 = a^3(\sglunderline{ax} + \sglunderline{a} + \dblunderline{x} + \dblunderline{1}) = &\\
+    &= a^3(a(x+1) + 1(x+1)) = a^3(a+1)(x+1). &\\[4pt]
+    \text{4) } &p^3a^2 + pa^2 - 3ap^3 - 3ap = ap(\sglunderline{ap^2} + \sglunderline{a} - \dblunderline{3p^2} - \dblunderline{3}) = &\\
+    &= ap(a(p^2+1) - 3(p^2+1)) = ap(a-3)(p^2+1). &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Подайте вираз у вигляді добутку:
+\begin{exlist}
+    \item \(40 + 2xy - 20x - 4y;\)
+    \item \(-2ab - 8a - 6b - 24;\)
+    \item \(m^4y + m^4 + m^3y + m^3.\)
+\end{exlist}
+\end{exercise}
+
+Ще одна зі стратегій розкладання полягає в тому, щоб спочатку згрупувати доданки, а потім застосувати формулу різниці квадратів.
+
+\begin{example}
+Розкладіть на множники:
+\begin{flalign*}
+    \text{1) } &a^2 + 2ab + b^2 - 16 = (a^2+2ab+b^2) - 16 = (a+b)^2 - 4^2 = &\\
+    &= (a+b-4)(a+b+4). &\\[4pt]
+    \text{2) } &a^2 - x^2 - 2xy - y^2 = a^2 - (x^2+2xy+y^2) = a^2 - (x+y)^2 = &\\
+    &= (a-(x+y))(a+(x+y)) = (a-x-y)(a+x+y). &\\[4pt]
+    \text{3) } &p^2 - x^2 + 10p + 25 = (p^2+10p+25) - x^2 = (p+5)^2 - x^2 = &\\
+    &= (p+5-x)(p+5+x). &\\[4pt]
+    \text{4) } &p^2 - x^2 + 20x - 100 = p^2 - (x^2-20x+100) = p^2 - (x-10)^2 = &\\
+    &= (p-(x-10))(p+(x-10)) = (p-x+10)(p+x-10). &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Розкладіть на множники:
+\begin{tasks}(2)
+    \task \(x^2 + 2xy + y^2 - 25;\)
+    \task \(m^2 - a^2 - 2ab - b^2;\)
+    \task \(a^2 - y^2 + 8a + 16;\)
+    \task \(c^2 - b^2 + 12b - 36.\)
+\end{tasks}
+\end{exercise}
+
+Можливий і такий варіант: групування, застосування формули різниці квадратів, винесення спільного множника за дужки.
+
+\begin{example}
+Подайте вираз у вигляді добутку:
+\begin{flalign*}
+    \text{1) } &a^2 - 81 + a - 9 = (a^2-81) + (a-9) = &\\
+    &= (a-9)(a+9) + (a-9) = (a-9)(a+9+1) = &\\
+    &= (a-9)(a+10). &\\[4pt]
+    \text{2) } &m^2 - a^2 - (a+m) = (m-a)(m+a) - (m+a) = &\\
+    &= (m+a)(m-a-1). &\\[4pt]
+    \text{3) } &x + x^2 - y - y^2 = &\\
+    &= (x-y) + (x^2-y^2) = (x-y) + (x-y)(x+y) = &\\
+    &= (x-y)(1+x+y). &\\[4pt]
+    \text{4) } &16m^2 - 25n^2 - 4m - 5n = (4m-5n)(4m+5n) - (4m+5n) = &\\
+    &= (4m+5n)(4m-5n-1). &
+\end{flalign*}
+\end{example}
+
+\begin{exercise}
+Подайте вираз у вигляді добутку:
+\begin{tasks}(2)
+    \task \(x^2 - 49 + x - 7;\)
+    \task \(a^2 - b^2 - (a+b);\)
+    \task \(m + m^2 - n - n^2;\)
+    \task \(9x^2 - 16y^2 - 3x - 4y.\)
+\end{tasks}
+\end{exercise}
+
+Крім стандартних способів існують ще так звані \textbf{штучні способи} розкладання многочленів на множники. Один з таких способів дозволяє виділити повний квадрат. Розглянемо правило виділення повного квадрата.
+
+\begin{rulebox}
+\textbf{\textit{Правило виділення повного квадрата}}
+\begin{exlist}
+    \item Знайти в записі квадрат першого виразу.
+    \item Визначити другий вираз шляхом ділення на подвоєний перший вираз.
+    \item Додати та відняти квадрат другого виразу.
+    \item Застосувати формулу квадрата двочлена.
+\end{exlist}
+\end{rulebox}
+
+Наприклад, потрібно виділити повний квадрат у многочлені \(x^2+6xy\). Перший доданок є квадратом першого виразу \(x\). Другий доданок є подвоєним добутком першого та другого виразів. Отже, поділимо другий доданок на подвоєний перший вираз:
+\[6xy \divc 2x = 3y.\]
+
+Отримали другий вираз -- \(3y\). Запишемо многочлен у вигляді суми квадрата першого виразу та подвоєного добутку першого на другий:
+\[x^2 + 6xy = x^2 + 2 \cdot x \cdot 3y.\]
+
+Тепер додамо та одразу віднімемо квадрат другого виразу. Якщо другий вираз додати та одразу відняти, то отриманий вираз буде тотожним даному. Отже, матимемо:
+\[x^2 + 2 \cdot x \cdot 3y = x^2 + 2 \cdot x \cdot 3y + \underbrace{(3y)^2 - (3y)^2}_{0}.\]
+
+Згрупуємо перші три доданки та побачимо, що їх можна згорнути у повний квадрат:
+\[(x^2 + 2 \cdot x \cdot 3y + (3y)^2) - (3y)^2 = (x+3y)^2 - (3y)^2 = (x+3y)^2 - 9y^2.\]
+
+\begin{example}
+Виділіть квадрат двочлена у виразі \(x^2-6x+5\) і розкладіть вираз на множники.
+
+Перший доданок є квадратом першого виразу \(x\). Другий доданок є подвоєним добутком першого та другого виразів. Отже, поділимо другий доданок на подвоєний перший вираз:
+\[6x \divc 2x = 3.\]
+
+Отримали другий вираз -- \(3\). Запишемо многочлен, заміняючи другий доданок подвоєним добутком першого на другий:
+\[x^2 - 6x + 5 = x^2 - 2 \cdot x \cdot 3 + 5.\]
+
+Тепер додамо та одразу віднімемо квадрат другого виразу:
+\[x^2 - 6x + 5 = x^2 - 2 \cdot x \cdot 3 + 5 = x^2 - 2 \cdot x \cdot 3 + 3^2 - 3^2 + 5.\]
+
+Згрупуємо перші три доданки та побачимо, що їх можна згорнути у повний квадрат, а решту доданків звести:
+\[(x^2 - 2 \cdot x \cdot 3 + 3^2) - 3^2 + 5 = (x-3)^2 - 4.\]
+
+Отриманий вираз є різницею двох квадратів, тому розкладемо його на множники за допомогою формули різниці квадратів:
+\[(x-3)^2 - 4 = (x-3)^2 - 2^2 = (x-3-2)(x-3+2).\]
+
+В обох дужках утворилися подібні доданки. Зведемо їх та отримаємо кінцеву відповідь:
+\[(x-3-2)(x-3+2) = (x-5)(x-1).\]
+\end{example}
+
+\begin{exercise}
+Виділіть квадрат двочлена та розкладіть вираз на множники:
+\begin{tasks}(2)
+    \task \(a^2 - 8a + 7;\)
+    \task \(x^2 + 4x - 5.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Розкладіть многочлен на множники:
+    \begin{tasks}(2)
+        \task \(kp^2 - kq^2;\)
+        \task \(ax^2 - 16ay^2;\)
+        \task \(63 - 7b^2;\)
+        \task \(m^5 - m^3;\)
+        \task \(18a - 18a^3;\)
+        \task \(72x^5 - 50x^3.\)
+    \end{tasks}
+    \item Подайте многочлен у вигляді добутку:
+    \begin{tasks}(2)
+        \task \(-5a^2 + 10ab - 5b^2;\)
+        \task \(-9xy^2 - 6xy - x;\)
+        \task \(m^5 + 10m^4n + 25m^3n^2;\)
+        \task \(3cd^2 + 12cd^3 + 12cd^4.\)
+    \end{tasks}
+    \item Подайте вираз у вигляді добутку:
+    \begin{exlist}
+        \item \(60 + 3mn - 30m - 6n;\)
+        \item \(-4xy - 12x - 8y - 24;\)
+        \item \(p^4x + p^4 + p^3x + p^3.\)
+    \end{exlist}
+    \item Розкладіть на множники:
+    \begin{tasks}(2)
+        \task \(m^2 + 2mn + n^2 - 36;\)
+        \task \(c^2 - x^2 - 2xy - y^2;\)
+        \task \(b^2 - x^2 + 6b + 9;\)
+        \task \(a^2 - y^2 + 14y - 49.\)
+    \end{tasks}
+    \item Подайте вираз у вигляді добутку:
+    \begin{tasks}(2)
+        \task \(b^2 - 64 + b - 8;\)
+        \task \(p^2 - q^2 - (p+q);\)
+        \task \(a + a^2 - c - c^2;\)
+        \task \(25x^2 - 4y^2 - 5x - 2y.\)
+    \end{tasks}
+    \item Виділіть квадрат двочлена та розкладіть вираз на множники:
+    \begin{tasks}(2)
+        \task \(x^2 - 10x + 9;\)
+        \task \(m^2 + 6m - 7.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\chapter{Дробові раціональні вирази}
+
+\section{Раціональний дріб}
+
+\subsection{Поняття раціонального дробу}
+
+Раніше згадувалося, що якщо ділення многочленів не можливо виконати націло, то частка записується у вигляді дробового виразу, у якого ділене є чисельником, а дільник -- знаменником.
+
+Ось деякі приклади таких виразів:
+\[5m-\dfrac{3}{p}; \quad \dfrac{x+2}{y-9}; \quad \dfrac{1}{5}-\dfrac{19}{m^2}; \quad \dfrac{a-b}{a^2+ab+b^2}; \quad \dfrac{1}{(x-y)(x^2+7)}.\]
+
+На відміну від цілих раціональних виразів вищезазначені вирази містять ділення на змінну. Такі вирази називаються \textbf{дробові раціональні вирази.}
+
+\begin{rulebox}
+\deftitle \textit{\textbf{ Дробовий раціональний вираз}} -- це раціональний вираз, який містить ділення на змінну.
+\end{rulebox}
+
+Часто доводиться мати справу з дробовими раціональними виразами, чисельники та знаменники, яких є многочленами. Такі вирази мають назву \textit{\textbf{раціональні дроби}}.
+
+\begin{rulebox}
+\deftitle \textit{\textbf{ Раціональний дріб}} -- це дробовий раціональний вираз, чисельником та знаменником якого є многочлени.
+\end{rulebox}
+
+Надалі, при вивченні дій з раціональними дробами, ми зможемо будь-який дробовий раціональний вираз подати як раціональний дріб.
+
+Навчимося відрізняти цілі раціональні вирази від дробових на прикладі.
+
+\begin{example}
+Визначте, які з виразів є цілими, а які -- дробовими:
+\begin{exlist}
+	\item \(\dfrac{1}{7}m^3n\) -- дріб є, але він числовим (тобто ділення на змінну відсутнє). Отже, вираз є \textbf{цілим};
+	\item \(\dfrac{a+1}{a}\) -- вираз є \textbf{дробовим}, оскільки він містить ділення на змінну;
+	\item \(m^2+2m-8\) -- вираз є \textbf{цілим}, оскільки він не містить ділення на змінну;
+	\item \(\dfrac{b-2}{8}\) -- попри наявності дробу, вираз є \textbf{цілим}, оскільки він не містить ділення на змінну;
+	\item \(\dfrac{1}{x^2+m^2}\) -- вираз є \textbf{дробовим}, оскільки він містить ділення на змінну;
+	\item \(\dfrac{x+y-a}{10}\) -- вираз є \textbf{цілим}, оскільки він не містить ділення на змінну. Дріб є, але він числовий;
+	\item \((p-2)^2+7p\) -- вираз є \textbf{цілим}, оскільки він не містить ділення на змінну;
+	\item \(a^2+\dfrac{2}{a}\) -- вираз є \textbf{дробовим}, оскільки він містить ділення на змінну.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Визначте, які з виразів є цілими, а які -- дробовими:
+\begin{tasks}(2)
+    \task \(\dfrac{1}{5}a^2b;\)
+    \task \(\dfrac{x-2}{x};\)
+    \task \(c^2-3c+5;\)
+    \task \(\dfrac{m+4}{6};\)
+    \task \(\dfrac{3}{a^2+b^2};\)
+    \task \(\dfrac{a-b+c}{8};\)
+    \task \((k-3)^2+4k;\)
+    \task \(y^2-\dfrac{5}{y}.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Знаходження значення дробового виразу}
+
+Значення раціонального дробового виразу, як і будь-якого іншого буквеного виразу, можливо обчислити, якщо відоме значення змінної. Щоб знайти значення дробового виразу, потрібно підставити число замість змінної та отриманий числовий вираз обчислити.
+
+Розглянемо приклад.
+
+\begin{example}
+Знайдіть значення виразу:
+\begin{exlist}
+	\item \(\dfrac{3a+9}{a^2}\), якщо \(a=1;-2;-3.\)\\[\baselineskip]
+	\(\dfrac{3\cdot1+9}{1^2} = \dfrac{3+9}{1} = \dfrac{12}{1} = 12;\)\\[5pt]
+	\(\dfrac{3\cdot(-2)+9}{(-2)^2} = \dfrac{-6+9}{4} = \dfrac{3}{4};\)\\[5pt]
+	\(\dfrac{3\cdot(-3)+9}{(-3)^2} = \dfrac{-9+9}{9} = \dfrac{0}{9} = 0.\)
+
+	\item \(\dfrac{x+3}{x}-\dfrac{x}{x-2}\), якщо \(x=4;-1.\)\\[\baselineskip]
+	\(\dfrac{4+3}{4}-\dfrac{4}{4-2} = \dfrac{7}{4}-\dfrac{4}{2} = \dfrac{7}{4}-\dfrac{8}{4} = -\dfrac{1}{4};\)\\[5pt]
+	\(\dfrac{-1+3}{-1}-\dfrac{-1}{-1-2} = \dfrac{2}{-1}-\dfrac{-1}{-3} = -2-\dfrac{1}{3} = -1\dfrac{1}{3}.\)
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть значення виразу:
+\begin{exlist}
+    \item \(\dfrac{2a-6}{a^2}\), якщо \(a=1;-2;3.\)
+    \item \(\dfrac{m+4}{m}-\dfrac{m}{m-3}\), якщо \(m=2;-1.\)
+\end{exlist}
+\end{exercise}
+
+\subsection{Недопустимі значення виразу}
+
+Оскільки ви вже навчилися обчислювати значення дробового виразу, то постає питання: чи при будь-якому значенні змінної дробовий вираз має зміст? Вираз має зміст тоді, коли можливо обчислити його значення. Як ви вже знайте, значення цілого раціонального виразу можна обчислити при будь-яких значеннях змінних, тому що такі вирази містять дії додавання, віднімання та ділення на число. Дробові ж вирази містять ділення на змінну. Ділення можливе не завжди, зокрема не можливе ділення на \(0\).
+
+Наприклад, спробуємо знайти значення виразу \(\dfrac{1}{x}\) при \(x=0.\) Підставимо нуль замість \(x\) та отримаємо наступний вираз:
+\[\dfrac{1}{0}.\]
+
+Звичайно, на нуль ділити не можна, обчислити цей вираз не можливо. Кажуть, що такий вираз \textbf{не має змісту}.
+
+Розглянемо ще один приклад. Раціональний дріб \(\dfrac{5}{a-3}.\) Спробуємо обчислити значення цього виразу при \(a=3.\) Підставимо \(3\) замість \(a\) та отримаємо наступний вираз:
+\[\dfrac{5}{3-3} = \dfrac{5}{0}.\]
+
+Знову маємо ділення на нуль. Отже, вираз при цьому значення змінної не має змісту.
+
+Можемо зробити висновок, що дробовий не має змісту тоді, коли при підставленні числа замість змінної знаменник дробу перетворюється на нуль. Такі значення змінної називають \textbf{недопустимими}.
+
+Розглянемо алгоритм знаходження недопустимих значень змінної у виразі:
+
+\begin{rulebox}
+\textit{\textbf{Алгоритм знаходження недопустимих значень змінної у виразі}}
+\begin{exlist}
+    \item Чи є у виразі дріб?
+    \item \textbf{Так.}
+    \begin{exlist}
+        \item Прирівняти знаменники дробів, що входять до виразу, до нуля та розв'язати відповідні рівняння.
+        \item Розв'язки рівнянь існують?
+        \begin{exlist}
+            \item \textbf{Так.} Отримані розв'язки рівнянь є недопустимими значеннями змінної у виразі.
+            \item \textbf{Ні.} Недопустимі значення змінної відсутні.
+        \end{exlist}  
+    \end{exlist}
+    \item \textbf{Ні.} Недопустимі значення відсутні.
+\end{exlist}
+\end{rulebox}
+
+Треба зауважити, що значення чисельника при цьому можуть бути будь-якими. При будь-якому значенні змінної можна буде обчислити значення дробу, навіть якщо вона буде обертати чисельник на нуль.
+
+Розглянемо приклад.
+
+\begin{example}
+Знайдіть недопустимі значення змінної у виразі:
+\begin{exlist}
+	\item \(\dfrac{m-3}{9}.\)\\[5pt]
+	Прирівняємо знаменник дробу до нуля:
+	\[9=0.\]
+	Рівняння не має розв'язків. Отже, недопустимі значення змінної відсутні. Всі значення змінної є допустимими.
+
+	\item \(\dfrac{5}{p+2}.\)\\[5pt]
+	Прирівняємо знаменник дробу до нуля:
+	\[p+2=0 \Rightarrow p=-2.\]
+	Значення \(-2\) є недопустимим значенням змінної.
+
+	\item \(\dfrac{x+7}{x(x-9)}.\)\\[5pt]
+	Прирівняємо знаменник дробу до нуля:
+	\begin{gather*}
+		x(x-9)=0\\
+		x_{1}=0 \quad \text{або} \quad x-9 =0\\
+		\qquad \qquad \quad x_{2}=9.
+	\end{gather*}
+	Значення \(0\) та \(9\) є недопустимими значеннями змінної.
+	
+	\item \(\dfrac{7}{|y|-3}.\)\\[5pt]
+	Прирівняємо знаменник до нуля:
+	\begin{gather*}
+		|y|-3=0\\
+		|y|=3\\
+		y_{1}=3; \quad y_{2}=-3.
+	\end{gather*}
+	Значення \(3\) та \(-3\) є недопустимими значеннями змінної.
+
+    \item \(\dfrac{x^2+1}{x}+\dfrac{2}{x-7}.\)\\[5pt]
+    Оскільки вираз містить два раціональних дроби, то кожний з них може мати недопустимі значення:
+    \[x=0 \quad \text{та} \quad x-7=0 \Rightarrow x=7.\]
+    Значення \(0\) та \(7\) є недопустимими значеннями змінної.
+
+    \item \(\dfrac{3}{x^2+1}\)\\[5pt]
+    Прирівняємо знаменник дробу до нуля:
+    \[x^2+1=0 \Rightarrow x^2=-1.\]
+    Квадрат будь-якого числа є додатним, тому рівняння немає розв'язків. Отже, всі значення змінної є допустимими. 
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть недопустимі значення змінної у виразі:
+\begin{tasks}(2)
+    \task \(\dfrac{a+5}{7};\)
+    \task \(\dfrac{4}{m-6};\)
+    \task \(\dfrac{y-3}{y(y+5)};\)
+    \task \(\dfrac{9}{|x|-4};\)
+    \task \(\dfrac{b^2-2}{b}-\dfrac{5}{b+3};\)
+    \task \(\dfrac{8}{p^2+4}.\)
+\end{tasks}
+\end{exercise}
+
+\subsection{Область допустимих значень виразу}
+
+Ви вже зрозуміли, що для дробового виразу можуть існувати такі значення змінної, при яких вираз не має змісту. Але всі інші значення змінної, крім недопустимих, будуть допустимими. Таким чином, приходимо до поняття \textbf{області допустимих значень виразу}, скорочено \textbf{ОДЗ}.
+
+\begin{rulebox}
+\deftitle \textit{\textbf{Область допустимих значень виразу (ОДЗ)}} -- це всі значення змінної, при яких вираз має зміст, тобто його значення можливо обчислити.
+\end{rulebox}
+
+Розглянемо алгоритм знаходження області допустимих значень виразу.
+
+\begin{rulebox}
+\textit{\textbf{Алгоритм знаходження області допустимих значень виразу}}
+\begin{exlist}
+    \item Знайти недопустимі значення змінної у виразі.
+    \item Недопустимі значення змінної існують?
+    \begin{exlist}
+        \item \textbf{Так.} ОДЗ є всі числа, крім недопустимих значень.
+        \item \textbf{Ні.} ОДЗ є всі числа.
+    \end{exlist}
+\end{exlist}
+\end{rulebox}
+
+Розглянемо приклади знаходження області допустимих значень виразу.
+
+\begin{example}
+Знайдіть область допустимих значень виразу:
+\begin{exlist}
+    \item \(p+9.\)\\[5pt]
+    У виразі немає дробу. Отже, ОДЗ є всі числа.
+
+    \item \(\dfrac{a-7}{a+4}.\)\\[5pt]
+    Знайдемо недопустимі значення змінної, прирівнявши знаменник до нуля та розв'яжемо рівняння:
+    \[a+4=0 \Rightarrow a=-4.\]
+    ОДЗ є всі числа, крім \(-4.\)
+
+    \item \(\dfrac{b-9}{4}\)\\[5pt]
+    В знаменнику немає змінної та він ніколи не дорівнюватиме нулю. Отже, ОДЗ є всі числа.
+
+    \item \(\dfrac{x^2-3}{x(x+2)}.\)\\[5pt]
+    Знайдемо недопустимі значення змінної, прирівнявши знаменник до нуля та розв'яжемо рівняння:
+    \begin{gather*}
+		x(x+2)=0\\
+		x_{1}=0 \quad \text{або} \quad x+2 =0\\[5pt]
+		\qquad \qquad \quad \quad x_{2}=-2.
+	\end{gather*}
+    ОДЗ є всі числа, крім \(0\) та \(-2.\)
+
+    \item \(\dfrac{2y}{y-1}+\dfrac{3}{y+6}.\)\\[5pt]
+    Знайдемо недопустимі значення змінної, прирівнявши знаменник кожного з дробів до нуля та розв'яжемо рівняння:
+    \begin{gather*}
+        y-1=0 \qquad y+6=0\\
+        y_{1}=1 \qquad y_{2}=-6.
+    \end{gather*}
+    ОДЗ є всі числа, крім \(1\) та \(-6.\)
+
+    \item \(\dfrac{4}{m^2+2}.\)\\[5pt]
+    Знайдемо недопустимі значення змінної, прирівнявши знаменник до нуля та розв'яжемо рівняння:
+    \begin{gather*}
+        m^2+2=0\\
+        m^2=-2\\
+        m\in\varnothing.
+    \end{gather*}
+    Рівняння немає розв'язків. Отже, ОДЗ є всі числа.
+\end{exlist}
+\end{example}
+
+\begin{exercise}
+Знайдіть область допустимих значень виразу:
+\begin{tasks}(2)
+    \task \(k-7;\)
+    \task \(\dfrac{x+5}{x-8};\)
+    \task \(\dfrac{c+4}{6};\)
+    \task \(\dfrac{a^2+1}{a(a-3)};\)
+    \task \(\dfrac{3m}{m+2}-\dfrac{4}{m-5};\)
+    \task \(\dfrac{7}{y^2+9}.\)
+\end{tasks}
+\end{exercise}
+
+\begin{homework}
+Виконайте завдання для закріплення матеріалу:
+\begin{hwlist}
+    \item Визначте, які з виразів є цілими, а які -- дробовими:
+    \begin{tasks}(2)
+        \task \(\dfrac{2}{9}x^3y;\)
+        \task \(\dfrac{b+3}{b};\)
+        \task \(p^2+5p-1;\)
+        \task \(\dfrac{c-7}{5};\)
+        \task \(\dfrac{4}{m^2+n^2};\)
+        \task \(\dfrac{x+y-z}{12};\)
+        \task \((a+4)^2-9a;\)
+        \task \(m^3+\dfrac{6}{m}.\)
+    \end{tasks}
+    \item Знайдіть значення виразу:
+    \begin{exlist}
+        \item \(\dfrac{4b+8}{b^2}\), якщо \(b=1;-2;4.\)
+        \item \(\dfrac{y-4}{y}-\dfrac{y}{y+2}\), якщо \(y=2;-1.\)
+    \end{exlist}
+    \item Знайдіть недопустимі значення змінної у виразі:
+    \begin{tasks}(2)
+        \task \(\dfrac{x-8}{11};\)
+        \task \(\dfrac{3}{a+9};\)
+        \task \(\dfrac{m+2}{m(m-6)};\)
+        \task \(\dfrac{5}{|c|-7};\)
+        \task \(\dfrac{y^2+3}{y}+\dfrac{4}{y-5};\)
+        \task \(\dfrac{6}{k^2+5}.\)
+    \end{tasks}
+    \item Знайдіть область допустимих значень виразу:
+    \begin{tasks}(2)
+        \task \(3a-10;\)
+        \task \(\dfrac{m-4}{m+7};\)
+        \task \(\dfrac{p+1}{5};\)
+        \task \(\dfrac{x^2-9}{x(x+4)};\)
+        \task \(\dfrac{5b}{b-3}+\dfrac{2}{b+8};\)
+        \task \(\dfrac{9}{t^2+10}.\)
+    \end{tasks}
+\end{hwlist}
+\end{homework}
+
+\end{document}
